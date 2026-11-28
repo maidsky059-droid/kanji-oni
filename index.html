@@ -254,6 +254,45 @@ img.px{image-rendering:pixelated}
 .hyakubar i.hurry{animation:pulse .4s infinite}
 .hyakubar span,.hyakubar b{position:relative;font-size:14px;line-height:20px;padding:0 8px;text-shadow:1px 1px 0 #000}
 .hyakubar b{float:right;color:#fff3b0;font-weight:normal}
+.suzune{border-color:#8a6aa0;background:linear-gradient(135deg,#2a1830,#24161f)}
+.szrow{display:flex;gap:10px;align-items:flex-end}
+.szimg{width:96px;height:auto;max-height:180px;object-fit:contain;flex:none}
+.szbody{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.szname{font-family:var(--brush);font-size:18px;color:#e8c8ff}
+.szbubble{position:relative;background:#fffaf0;color:var(--ink);border-radius:10px;padding:8px 12px;font-family:var(--kyokasho);font-weight:600;font-size:15px;line-height:1.6}
+.szbubble::before{content:"";position:absolute;left:-8px;bottom:12px;border:8px solid transparent;border-right-color:#fffaf0;border-left:0}
+.sztoday{display:flex;gap:10px;align-items:center}
+.ring{width:64px;height:64px;flex:none}
+.ring circle{fill:none;stroke-width:7;transform:rotate(-90deg);transform-origin:50% 50%}
+.ring .rbg{stroke:#0b0f22}.ring .rfg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring text{fill:var(--text);font-size:15px;text-anchor:middle;font-family:var(--pixel)}
+.ring .rs{font-size:8px;fill:var(--muted)}
+.sztoast{display:flex;gap:8px;align-items:center;text-align:left}
+.sztoast img{width:44px;height:44px;object-fit:cover;object-position:50% 15%;border-radius:6px;border:1px solid #8a6aa0}
+.szadv{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#2a1830;border:1px solid #8a6aa0;border-radius:8px;padding:8px}
+.ovbox .szadv img{width:64px;height:64px;object-fit:cover;object-position:50% 15%;border-radius:6px}
+.logchart{position:relative;display:grid;grid-template-columns:repeat(14,1fr);gap:3px;align-items:end;width:100%;height:170px;border-bottom:1px solid #5a3044}
+.goalline{position:absolute;left:0;right:0;border-top:1px dashed var(--gold);margin-bottom:26px;pointer-events:none;z-index:1}
+.goalline span{position:absolute;right:0;top:-14px;font-size:10px;color:var(--gold)}
+.lc{display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}
+.lbar{position:relative;flex:1;width:70%;display:flex;flex-direction:column-reverse}
+.lbar i{display:block;width:100%}
+.lbar .okp{background:#5bd17a;border-radius:0 0 2px 2px}.lbar .ngp{background:#d7263d;border-radius:2px 2px 0 0}
+.lbar em{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 0px);font-style:normal;font-size:9px;color:var(--muted)}
+.lc span{position:absolute;bottom:0;font-size:9px;line-height:1.2;color:var(--muted);text-align:center}
+.lc{position:relative;padding-bottom:26px;box-sizing:border-box}
+.lc.td span{color:var(--gold)}
+.lg{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin:0 4px}
+.lg.ok{background:#5bd17a}.lg.ng{background:#d7263d}
+.logtbl{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+.logtbl th{white-space:nowrap;color:var(--gold);font-weight:normal;padding:4px 8px 4px 0;vertical-align:top}
+.logtbl td{padding:4px 0;border-bottom:1px dashed #5a3044}
+.kb{display:grid;grid-template-columns:3em 1fr 2.5em;gap:6px;align-items:center}
+.kb i{display:block;height:8px;background:var(--exp);border-radius:4px}
+.kb b{font-weight:normal;text-align:right;font-variant-numeric:tabular-nums}
+.goalset{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+.loglist{max-height:22vh;overflow:auto;width:100%;text-align:left;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.loglist b{color:var(--gold);font-weight:normal}
 .daily .dq{display:flex;flex-direction:column;gap:8px}
 .quest{background:#0f1430;border:2px solid #5a3044;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .quest.done{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.25)}
@@ -1068,7 +1107,7 @@ CHAPTERS.forEach((ch, ci) => {
 
 // ===== セーブ =====
 const DEF = {lv:1, exp:0, cleared:{}, beaten:{}, weak:{}, mode:'mix', kaki:'choice', sound:true, bgm:true, total:0,
-  login:{last:'', streak:0, days:0}, daily:null, items:{potion:0, seed:0}, stamps:{}, rival:{}, allies:[], kisho:{}, mastery:{}, dex:{}, dexRw:0, stars:{}, tama:0, swords:{bokuto:0}, sword:'bokuto', hyaku:{best:0}, revDone:'', ending:false, special:{lv:1, best:0, met:false}, job:'hero', jobsUsed:{hero:true}};
+  login:{last:'', streak:0, days:0}, daily:null, items:{potion:0, seed:0}, stamps:{}, rival:{}, allies:[], kisho:{}, mastery:{}, log:{}, goal:20, dex:{}, dexRw:0, stars:{}, tama:0, swords:{bokuto:0}, sword:'bokuto', hyaku:{best:0}, revDone:'', ending:false, special:{lv:1, best:0, met:false}, job:'hero', jobsUsed:{hero:true}};
 let S = JSON.parse(JSON.stringify(DEF));
 try { const d = JSON.parse(localStorage.getItem('kanjioni6') || 'null'); if (d) S = Object.assign(JSON.parse(JSON.stringify(DEF)), d); } catch (e) {}
 function save(){ try { localStorage.setItem('kanjioni6', JSON.stringify(S)); } catch (e) {} }
@@ -1715,6 +1754,7 @@ function renderMap(){
           return `<span class="next">${nx ? `Lv${nx.lv}で わざ「${nx.name}」` : ''}${nx && nt ? '／' : ''}${nt ? `Lv${nt[0]}で そうびが かわる` : ''}</span>`; })()}</div>
     </div>
   </section>
+  ${suzunePanel()}
   ${trainPanel()}
   ${corpsPanel()}
   ${dailyPanel()}
@@ -1800,6 +1840,7 @@ function renderMap(){
   bindDaily();
   bindJobs();
   bindTrain();
+  $('#logBtn').onclick = () => { SE.tap(); showLog(); };
   window.scrollTo(0, 0);
   setTimeout(checkLogin, 400);
 }
@@ -2339,6 +2380,7 @@ function sealBreak(text){
 function spCorrect(){
   spTimerStop();
   const sp = B.sp, q = B.q;
+  logAnswer(q.kind, true);
   B.charge = 1; B.chargeHeal = false; B.hint = false; gainMp(MP_GAIN());
   B.streak++; B.correct++; S.total++;
   stampToday(); track('correct'); track(q.kind); track('streak', B.streak);
@@ -2579,6 +2621,7 @@ function kaiJoin(ups){
 const SRS_DAYS = [0, 1, 3, 7, 14];
 const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
 function master(it, ok){
+  logAnswer(B && B.q ? B.q.kind : null, ok);
   S.mastery = S.mastery || {};
   const m = S.mastery[it.id] || {lv: 0}, t = today();
   if (ok) {
@@ -2742,6 +2785,101 @@ function bindTrain(){
   $('#hyakuBtn').onclick = () => { SE.tap(); startHyaku(); };
 }
 
+// ===== 記録係のお姉さん・スズネ（毎日の修行の記録）=====
+// S.log[日付] = {q:答えた数, ok:正解, yomi, kaki, bushu, sec:勉強した秒, first:はじめた時刻, last:さいごの時刻}
+function logAnswer(kind, ok){
+  const d = today(), L = S.log[d] = S.log[d] || {q: 0, ok: 0, yomi: 0, kaki: 0, bushu: 0, sec: 0};
+  const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  L.first = L.first || hm; L.last = hm;
+  L.q++; if (ok) L.ok++;
+  if (kind && L[kind] != null) L[kind]++;
+  const el = B && B.qStart ? (Date.now() - B.qStart) / 1000 : 10;
+  L.sec += Math.round(Math.min(90, Math.max(3, el)));   // 1問あたり最大90秒（席を立っていたぶんは数えない）
+  const goal = S.goal || 20;
+  if (L.q === goal) setTimeout(() => suzuneSay(`今日の目標 ${goal}問、達成です！ えらいね！`, 'joy', true), 900);
+  else if (L.q === goal * 2) setTimeout(() => suzuneSay(`目標の2ばい！ ${L.q}問も がんばったね。すごい！`, 'joy', true), 900);
+}
+const fmtMin = sec => sec < 60 ? `${sec}秒` : `${Math.floor(sec / 60)}分`;
+function logStreak(){
+  let n = 0; const d = new Date();
+  if (!S.log[ymd(d)]) d.setDate(d.getDate() - 1);
+  while (S.log[ymd(d)] && S.log[ymd(d)].q) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+// スズネの ひとこと（その日のようすで かわる）
+function suzuneLine(){
+  const d = today(), L = S.log[d], goal = S.goal || 20, h = new Date().getHours(), st = logStreak();
+  const y = new Date(); y.setDate(y.getDate() - 1); const Y = S.log[ymd(y)];
+  const due = dueItems().length;
+  if (L && L.q >= goal) return ['joy', `今日はもう ${L.q}問！ 目標たっせい、おつかれさま。${due ? `再来の鬼が あと${due}体いるよ。` : 'ゆっくり休んでね。'}`];
+  if (L && L.q) return ['smile', `今日は ${L.q}問、${fmtMin(L.sec)} がんばったね。目標まで あと${goal - L.q}問！`];
+  if (!Y && Object.keys(S.log).length) return ['worry', 'きのうは お休みだったね。今日は 少しだけでも いっしょにやろう？'];
+  if (st >= 3) return ['joy', `${st}日れんぞくで 修行してるね！ 今日もつづけよう。`];
+  if (due) return ['smile', `再来の鬼が ${due}体 よみがえってるよ。わすれないうちに たおそう！`];
+  if (h < 10) return ['smile', 'おはよう！ 朝の修行は 頭に入りやすいんだよ。'];
+  if (h >= 20) return ['smile', 'こんばんは。ねる前に 少しだけ ふくしゅうしよう？'];
+  return ['smile', `こんにちは。今日の目標は ${goal}問。いっしょに がんばろうね！`];
+}
+const FACE = {smile: 'suzune_f1', joy: 'suzune_f2', worry: 'suzune_f3', pout: 'suzune_f4'};
+function suzuneSay(text, mood = 'smile', big){
+  if (big) BGM.duck && tone([[784, .08], [988, .08], [1319, .25]], 'triangle', .06);
+  toast(`<span class="sztoast"><img class="px" src="assets/${FACE[mood]}.png" alt=""><span><b>スズネ</b><br>${text}</span></span>`);
+}
+function suzunePanel(){
+  const d = today(), L = S.log[d] || {q: 0, ok: 0, sec: 0}, goal = S.goal || 20, pct = Math.min(1, L.q / goal);
+  const [mood, line] = suzuneLine();
+  const R = 26, C = 2 * Math.PI * R;
+  return `<section class="panel suzune">
+    <div class="szrow">
+      <img class="px szimg" src="assets/suzune_1.png" alt="スズネ">
+      <div class="szbody">
+        <div class="szname">記録係 スズネ</div>
+        <div class="szbubble">${line}</div>
+        <div class="sztoday">
+          <svg viewBox="0 0 64 64" class="ring"><circle cx="32" cy="32" r="${R}" class="rbg"/><circle cx="32" cy="32" r="${R}" class="rfg" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/><text x="32" y="30">${L.q}</text><text x="32" y="44" class="rs">/${goal}問</text></svg>
+          <div class="small-num">今日：${L.q}問・正解 ${L.ok}・${fmtMin(L.sec)}<br>れんぞく ${logStreak()}日${L.first ? `・${L.first}〜${L.last}` : ''}</div>
+        </div>
+        <button class="btn small" id="logBtn">修行の記録を見る</button>
+      </div>
+    </div></section>`;
+}
+function showLog(){
+  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return ymd(d); });
+  const goal = S.goal || 20, max = Math.max(goal, ...days.map(d => (S.log[d] || {}).q || 0));
+  const week = days.slice(7).map(d => S.log[d] || {}), sum = k => week.reduce((a, x) => a + (x[k] || 0), 0);
+  const wq = sum('q'), wok = sum('ok'), wdays = week.filter(x => x.q).length;
+  const all = Object.values(S.log), tq = all.reduce((a, x) => a + x.q, 0), tsec = all.reduce((a, x) => a + x.sec, 0);
+  const kinds = ['yomi', 'kaki', 'bushu'].map(k => [k, sum(k)]), kmax = Math.max(1, ...kinds.map(x => x[1]));
+  const weakN = Object.keys(S.weak).length;
+  const advice = wq === 0 ? ['worry', '今週は まだ修行してないみたい。1問からでも はじめよう！']
+    : wok / wq < .7 ? ['worry', `正答率が ${Math.round(wok / wq * 100)}%。にがて復習で まちがえた問題を やりなおそう。`]
+    : wdays >= 5 ? ['joy', `今週は ${wdays}日も 修行したね！ このちょうしだよ。`]
+    : sum('bushu') < wq * .1 ? ['smile', '部首の問題が 少なめだよ。「部首」モードも ためしてみて。']
+    : ['smile', `今週は ${wdays}日。毎日少しずつが いちばん覚えられるよ。`];
+  const W = ['日', '月', '火', '水', '木', '金', '土'];
+  overlay(`<h3>修行の記録</h3>
+    <div class="szadv"><img class="px" src="assets/${FACE[advice[0]]}.png" alt=""><p><b>スズネ</b><br>${advice[1]}</p></div>
+    <div class="logchart" role="img" aria-label="この2週間の問題数">
+      <div class="goalline" style="bottom:calc(${goal / max} * (100% - 26px))"><span>目標${goal}</span></div>
+      ${days.map(d => { const x = S.log[d] || {q: 0, ok: 0}, dt = new Date(d + 'T00:00');
+        return `<div class="lc ${d === today() ? 'td' : ''}"><div class="lbar"><i class="okp" style="height:${x.ok / max * 100}%"></i><i class="ngp" style="height:${(x.q - x.ok) / max * 100}%"></i>${x.q ? `<em>${x.q}</em>` : ''}</div><span>${dt.getDate()}<br>${W[dt.getDay()]}</span></div>`; }).join('')}
+    </div>
+    <div class="small-num" style="text-align:left;width:100%"><span class="lg ok"></span>正解　<span class="lg ng"></span>まちがい</div>
+    <table class="logtbl">
+      <tr><th>この1週間</th><td>${wq}問（正解 ${wok}・正答率 ${wq ? Math.round(wok / wq * 100) : 0}%）／ ${wdays}日 ／ ${fmtMin(sum('sec'))}</td></tr>
+      <tr><th>種類</th><td>${kinds.map(([k, v]) => `<div class="kb"><span>${({yomi: 'よみ', kaki: 'かき', bushu: '部首'})[k]}</span><i style="width:${v / kmax * 100}%"></i><b>${v}</b></div>`).join('')}</td></tr>
+      <tr><th>これまで</th><td>${tq}問 ／ ${fmtMin(tsec)} ／ 覚えた漢字 ${ALL.filter(a => starOf(a.id) >= 3).length}字 ／ にがて ${weakN}問</td></tr>
+    </table>
+    <div class="goalset"><span>1日の目標</span>${[10, 20, 30, 50].map(g => `<button class="btn small ${goal === g ? 'gold' : ''}" data-goal="${g}">${g}問</button>`).join('')}</div>
+    <div class="loglist">${days.slice().reverse().filter(d => S.log[d]).map(d => { const x = S.log[d];
+      return `<div><b>${d.slice(5).replace('-', '/')}</b> ${x.first}〜${x.last}　${x.q}問（正解${x.ok}）${fmtMin(x.sec)}${x.q >= goal ? ' <span class="clear">◎</span>' : ''}</div>`; }).join('') || '<div>まだ記録がないよ</div>'}</div>
+    <button class="btn gold" data-close>とじる</button>`, () => {
+    document.querySelector('.ovbox').classList.add('wide');
+    document.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.goal = +b.dataset.goal; save(); closeOv(); showLog(); suzuneSay(`目標を 1日${S.goal}問に したよ。いっしょに がんばろう！`); });
+    $('[data-close]').onclick = () => { closeOv(); renderMap(); };
+  });
+}
+
 // ===== オーバーレイ =====
 function overlay(html, after){
   closeOv();
@@ -2833,6 +2971,7 @@ function anim(el, cls, ms){ if (!el) return; el.classList.remove(cls); void el.o
 function heroPose(p){ const im = $('#heroArt img'); if (!im) return; im.src = heroSrc(S.lv, p); im.style.animation = p ? 'none' : ''; }
 function askNext(){
   B.busy = false;
+  B.qStart = Date.now();
   setTimeout(applyHint, 0);
   if (B.sp) setTimeout(() => B && B.sp && spTimerStart(), 0);
   B.q = nextItem();
