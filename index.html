@@ -1106,11 +1106,13 @@ CHAPTERS.forEach((ch, ci) => {
 });
 
 // ===== セーブ =====
-const DEF = {lv:1, exp:0, cleared:{}, beaten:{}, weak:{}, mode:'mix', kaki:'choice', sound:true, bgm:true, total:0,
+const DEF = {lv:1, exp:0, cleared:{}, beaten:{}, weak:{}, mode:'mix', kaki:'hand', sound:true, bgm:true, total:0,
   login:{last:'', streak:0, days:0}, daily:null, items:{potion:0, seed:0}, stamps:{}, rival:{}, allies:[], kisho:{}, mastery:{}, log:{}, goal:20, dex:{}, dexRw:0, stars:{}, tama:0, swords:{bokuto:0}, sword:'bokuto', hyaku:{best:0}, revDone:'', ending:false, special:{lv:1, best:0, met:false}, job:'hero', jobsUsed:{hero:true}};
 let S = JSON.parse(JSON.stringify(DEF));
 try { const d = JSON.parse(localStorage.getItem('kanjioni6') || 'null'); if (d) S = Object.assign(JSON.parse(JSON.stringify(DEF)), d); } catch (e) {}
 function save(){ try { localStorage.setItem('kanjioni6', JSON.stringify(S)); } catch (e) {} }
+// 「手で書く」をふだんの答え方にする（前の記録も 一度だけ 手で書くに切りかえる）
+if (!S.handDefault) { S.kaki = 'hand'; S.handDefault = true; save(); }
 // 前のバージョン（章ごとに1ステージ）のクリア記録を、その章の最初のステージにうつす
 for (const ch of CHAPTERS) if (S.cleared[ch.id]) { S.cleared[ch.id + '-1'] = Math.max(S.cleared[ch.id + '-1'] || 0, S.cleared[ch.id]); delete S.cleared[ch.id]; }
 
