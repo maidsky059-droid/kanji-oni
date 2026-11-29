@@ -293,6 +293,15 @@ img.px{image-rendering:pixelated}
 .goalset{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
 .loglist{max-height:22vh;overflow:auto;width:100%;text-align:left;font-size:13px;display:flex;flex-direction:column;gap:3px}
 .loglist b{color:var(--gold);font-weight:normal}
+.shutsubotsu h2 small{font-size:11px;color:var(--muted);letter-spacing:0}
+.shrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shg{display:flex;flex-direction:column;align-items:center;gap:4px;background:#1a0f16;border:1px solid #5a3044;border-radius:8px;padding:6px 4px;min-width:0}
+.shimgs{display:flex;align-items:flex-end;justify-content:center}
+.shimgs img{height:46px;width:auto;margin:0 -5px}
+.shimgs img.unk{filter:brightness(0) drop-shadow(0 0 3px #c08aff)}
+.shg span{font-size:12px;text-align:center}
+#monArt.lucky img{filter:drop-shadow(0 0 12px #fff3b0) drop-shadow(0 0 24px #ffb000)}
+#monArt.lucky::before{content:"福";position:absolute;left:0;top:0;font-family:var(--brush);font-size:30px;color:#ffd84d;text-shadow:2px 2px 0 #a01020;animation:pulse .8s infinite}
 .daily .dq{display:flex;flex-direction:column;gap:8px}
 .quest{background:#0f1430;border:2px solid #5a3044;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .quest.done{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.25)}
@@ -1756,6 +1765,9 @@ function renderMap(){
           return `<span class="next">${nx ? `Lv${nx.lv}で わざ「${nx.name}」` : ''}${nx && nt ? '／' : ''}${nt ? `Lv${nt[0]}で そうびが かわる` : ''}</span>`; })()}</div>
     </div>
   </section>
+  ${(() => { const gs = todayGroups();
+    return `<section class="panel shutsubotsu"><h2>今日の出没 <small>毎日かわる・ステージに まぎれこむよ</small></h2>
+      <div class="shrow">${gs.map(g => `<div class="shg"><div class="shimgs">${g.mons.slice(0, 3).map((m, i) => `<img class="px ${(S.dex || {})['n_' + g.id + '_' + (i + 1)] ? '' : 'unk'}" src="assets/n_${g.id}_${i + 1}.png" alt="">`).join('')}</div><span>${g.title}</span></div>`).join('')}</div></section>`; })()}
   ${suzunePanel()}
   ${trainPanel()}
   ${corpsPanel()}
@@ -2637,18 +2649,57 @@ const starOf = id => { const lv = ((S.mastery || {})[id] || {}).lv || 0; return 
 function dueItems(){ const t = today(); return ALL.filter(a => { const m = (S.mastery || {})[a.id]; return m && m.lv < 5 && m.due && m.due <= t; }).sort((a, b) => S.mastery[a.id].lv - S.mastery[b.id].lv); }
 const REV_STAGE = {id: 'rev', art: 'o11', bg: 'bgW24', name: '鬼の再来', area: 'よみがえりの洞くつ', sky: ['#18082a', '#40205a'], key: [-2, -4], diff: 3,
   mons: [['再来の鬼', 'ghost'], ['再来の鬼', 'ghost'], ['再来の鬼', 'ghost'], ['再来の鬼', 'ghost'], ['再来の大鬼', 'golem']]};
-const MON_POOL = () => STAGE_LIST.flatMap(st => st.mons.slice(0, 4).map((m, i) => [st.art + '_' + (i + 1), m[0], m[1]]));
+const ONI_GROUPS = [
+  {id:'g01', title:'夏祭りの鬼', rare:false, mons:[['金魚すくいの鬼','slime'], ['わたあめ妖怪','ghost'], ['お面の鬼','mush'], ['花火の鬼','bat'], ['盆おどりの鬼','golem']]},
+  {id:'g02', title:'学校の七ふしぎ', rare:false, mons:[['理科室のがいこつ鬼','slime'], ['ピアノの妖怪','ghost'], ['動く銅像の鬼','mush'], ['黒板けし妖怪','bat'], ['給食当番の鬼','golem']]},
+  {id:'g03', title:'食いしんぼう鬼', rare:false, mons:[['おにぎり鬼','slime'], ['たこやき妖怪','ghost'], ['三色だんごの鬼','mush'], ['大福の鬼','bat'], ['ラーメンの鬼','golem']]},
+  {id:'g04', title:'けものの妖怪', rare:false, mons:[['化け猫','slime'], ['化けギツネ','ghost'], ['鬼ガラス','mush'], ['かまいたち','bat'], ['ぬえの子','golem']]},
+  {id:'g05', title:'文ぼう具の付喪神', rare:false, mons:[['えんぴつ鬼','slime'], ['消しゴム妖怪','ghost'], ['定規の鬼','mush'], ['コンパスの鬼','bat'], ['ノートの妖怪','golem']]},
+  {id:'g06', title:'お天気の鬼', rare:false, mons:[['かみなり小僧','slime'], ['雨ふり鬼','ghost'], ['雪雲の鬼','mush'], ['たつまきの鬼','bat'], ['にじの妖怪','golem']]},
+  {id:'g07', title:'楽器の付喪神', rare:false, mons:[['太鼓の鬼','slime'], ['三味線の付喪神','ghost'], ['笛の妖怪','mush'], ['鈴の鬼','bat'], ['琵琶の鬼','golem']]},
+  {id:'g08', title:'星空の鬼', rare:false, mons:[['月のうさぎ鬼','slime'], ['星くずの鬼','ghost'], ['流れ星の妖怪','mush'], ['すい星の鬼','bat'], ['宇宙の鬼','golem']]},
+  {id:'g09', title:'虫の鬼', rare:false, mons:[['カブトムシ鬼','slime'], ['クワガタ鬼','ghost'], ['大ムカデの子','mush'], ['ホタルの鬼火','bat'], ['セミの妖怪','golem']]},
+  {id:'g10', title:'海の幸の鬼', rare:false, mons:[['イカの鬼','slime'], ['エビの鬼','ghost'], ['ウニの妖怪','mush'], ['フグの鬼','bat'], ['貝の付喪神','golem']]},
+  {id:'g11', title:'昔あそびの鬼', rare:false, mons:[['けん玉の鬼','slime'], ['こまの鬼','ghost'], ['たこあげ妖怪','mush'], ['だるまの鬼','bat'], ['けまりの鬼','golem']]},
+  {id:'g12', title:'行事の鬼', rare:false, mons:[['ひな人形の鬼','slime'], ['こいのぼりの鬼','ghost'], ['七夕の鬼','mush'], ['お月見の鬼','bat'], ['しめかざりの鬼','golem']]},
+  {id:'g13', title:'乗り物の鬼', rare:false, mons:[['人力車の鬼','slime'], ['機関車の妖怪','ghost'], ['ちんちん電車の鬼','mush'], ['からくり飛行機の鬼','bat'], ['帆船の鬼','golem']]},
+  {id:'g14', title:'草花の鬼', rare:false, mons:[['桜の木の鬼','slime'], ['ひまわりの鬼','ghost'], ['食虫植物の妖怪','mush'], ['松の精の鬼','bat'], ['あさがおの鬼','golem']]},
+  {id:'g15', title:'道具の付喪神', rare:false, mons:[['茶がまの付喪神','slime'], ['げたの妖怪','ghost'], ['つづらの鬼','mush'], ['手鏡の付喪神','bat'], ['扇子の付喪神','golem']]},
+  {id:'g16', title:'まぼろしの福鬼', rare:true, mons:[['金の鬼','slime'], ['銀の鬼','ghost'], ['宝船の鬼','mush'], ['招き猫の鬼','bat'], ['打ち出の小づちの鬼','golem']]}
+];
+const ONI_ALL = ONI_GROUPS.flatMap(g => g.mons.map((m, i) => ({img: `n_${g.id}_${i + 1}`, name: m[0], type: m[1], group: g.id, rare: g.rare})));
+// 今日の出没：毎日 3つのグループが入れかわる（まぼろしの福鬼は まれにしか出ない）
+function todayGroups(d = today()){
+  const rnd = seededRand('oni:' + d), list = ONI_GROUPS.filter(g => !g.rare).slice();
+  const out = []; for (let i = 0; i < 3; i++) out.push(list.splice(Math.floor(rnd() * list.length), 1)[0]);
+  return out;
+}
+// ステージの ふつうの鬼（1〜4体目）を決める：その土地の鬼1〜2体 ＋ 今日の出没の鬼。同じ鬼は つづけて出さない
+function rollStageMons(st){
+  const local = st.mons.slice(0, 4).map((m, i) => ({img: st.art + '_' + (i + 1), name: m[0], type: m[1]}));
+  const visit = todayGroups().flatMap(g => ONI_ALL.filter(x => x.group === g.id));
+  const recent = new Set((S.recentOni || []).slice(-12));
+  const fresh = a => { const f = a.filter(x => !recent.has(x.img)); return shuffle(f.length >= 2 ? f : a); };
+  const nLocal = Math.random() < .5 ? 1 : 2;
+  const picks = fresh(local).slice(0, nLocal).concat(fresh(visit).slice(0, 4 - nLocal));
+  // 3%で まぼろしの福鬼が まぎれこむ
+  if (Math.random() < .03) picks[Math.floor(Math.random() * 4)] = Object.assign({lucky: true}, pick(ONI_ALL.filter(x => x.rare)));
+  return shuffle(picks);
+}
+const MON_POOL_OLD = () => STAGE_LIST.flatMap(st => st.mons.slice(0, 4).map((m, i) => [st.art + '_' + (i + 1), m[0], m[1]]));
+const MON_POOL = () => MON_POOL_OLD().concat(ONI_ALL.filter(x => !x.rare).map(x => [x.img, x.name, x.type]));
 
 // 2) 鬼図鑑と色ちがい
 function dexList(){
   const L = [];
   STAGE_LIST.forEach(st => st.mons.forEach((m, i) => L.push({key: st.art + '_' + (i + 1), name: m[0], group: `${st.ci + 1}-${st.si + 1} ${st.area}`})));
   WEAK_STAGE.mons.forEach((m, i) => L.push({key: 'weak_' + (i + 1), name: m[0], group: 'にがて鬼の洞くつ'}));
+  ONI_GROUPS.forEach(g => g.mons.forEach((m, i) => L.push({key: `n_${g.id}_${i + 1}`, name: m[0], group: (g.rare ? '★' : '') + g.title})));
   KISHO.forEach(k => L.push({key: 'kisho' + k.n, name: `${k.num}ノ鬼将・${k.name}`, group: '六鬼将'}));
   L.push({key: 'rival_m', name: '仮面の剣士', group: '終章'}, {key: 'rival', name: '鬼の剣士・カイ', group: '終章'}, {key: 'maou_h', name: '鬼の王・黒帝', group: '終章・弐'}, {key: 'maou_d', name: '百鬼の王・黒帝', group: '終章・弐'});
   return L;
 }
-const DEX_RW = [[10, '鬼図鑑の見習い'], [30, '鬼図鑑の名人'], [60, '鬼博士'], [100, '鬼図鑑の達人'], [128, '鬼図鑑 完成']];
+const DEX_RW = [[10, '鬼図鑑の見習い'], [30, '鬼図鑑の名人'], [60, '鬼博士'], [100, '鬼図鑑の達人'], [208, '鬼図鑑 完成']];
 function dexAdd(){
   if (!B || !B.mon || B.hyaku) return;
   const key = B.mon.img || `${B.art}_${B.mi + 1}`, d = S.dex[key] || {n: 0};
@@ -2901,7 +2952,7 @@ function startStage(sid){
   const items = sid === 'weak' ? ALL.filter(a => S.weak[a.id]) : sid === 'rev' ? dueItems().slice(0, 15) : st.items;
   if (!items.length) return;
   const idx = st.diff;
-  B = {st, sid, art: st.art, idx, items, queue: shuffle(items), mi: 0, heroHp: maxHpOf(S.lv), mp: maxMpOf(S.lv), streak: 0, correct: 0, wrong: 0, busy: false, power: 1, charge: 1, guard: 0, hint: false};
+  B = {roll: st.ch ? rollStageMons(st) : null, st, sid, art: st.art, idx, items, queue: shuffle(items), mi: 0, heroHp: maxHpOf(S.lv), mp: maxMpOf(S.lv), streak: 0, correct: 0, wrong: 0, busy: false, power: 1, charge: 1, guard: 0, hint: false};
   spawn();
   if (st.final) { B.mon = rivalMon(1); B.bossShown = true; }
   renderBattle();
@@ -2912,6 +2963,11 @@ function spawn(){
   const m = B.st.mons[B.mi], boss = B.mi === B.st.mons.length - 1;
   const base = (24 + B.idx * 7) * 1.5;   // 鬼のHP（前の1.5倍）
   B.mon = {name: m[0], type: m[1], color: m[2], boss, max: Math.round(boss ? base * 2.6 : base), atk: 9 + B.idx * 3};
+  if (!boss && B.roll && B.roll[B.mi]) {
+    const r = B.roll[B.mi]; Object.assign(B.mon, {img: r.img, name: r.name, type: r.type});
+    if (r.lucky) { B.mon.lucky = true; B.mon.max = Math.round(B.mon.max * .6); }
+    S.recentOni = (S.recentOni || []).concat(r.img).slice(-20);
+  }
   if (B.sid === 'rev') { const [img, name, type] = pick(MON_POOL()); Object.assign(B.mon, {img, name: '再来・' + name, type, revival: true}); }
   // 色ちがいの鬼（めずらしい・金色）
   if (!B.sp && !B.mon.boss && Math.random() < .05) { B.mon.shiny = true; B.mon.name = '金色の' + B.mon.name; }
@@ -2939,7 +2995,7 @@ function renderBattle(){
   <div class="arena ${B.mon.boss ? 'bossfight' : ''} ${B.sp ? 'spfight' : ''}" id="arena" style="background:url(assets/${B.mon.bg || (B.mon.phase === 2 ? 'bgW27' : st.bg)}.jpg),linear-gradient(${st.sky[0]},${st.sky[1]})">
     <div class="mon ${B.mon.boss ? 'boss' : ''}" id="mon">
       <div class="mname ${B.mon.rival ? 'rivalname' : ''} ${B.mon.kisho || B.mon.lastboss ? 'kishoname' : ''}">${B.mon.kisho ? KISHO_BY_N[B.mon.kisho].num + 'ノ鬼将・' : B.mon.lastboss ? 'ラスボス・' : B.mon.rival ? (B.mon.phase === 2 ? 'ラスボス・' : 'ライバル・') : B.mon.boss ? 'ボス・' : ''}${B.mon.name}</div>
-      <div id="monArt" class="${B.mon.shiny ? 'shiny' : ''} ${B.mon.revival ? 'revival' : ''}"><img class="px idle-${B.mon.type}" src="assets/${B.mon.img || B.art + '_' + (B.mi + 1)}.png" alt="${B.mon.name}"></div>
+      <div id="monArt" class="${B.mon.lucky ? 'lucky' : ''} ${B.mon.shiny ? 'shiny' : ''} ${B.mon.revival ? 'revival' : ''}"><img class="px idle-${B.mon.type}" src="assets/${B.mon.img || B.art + '_' + (B.mi + 1)}.png" alt="${B.mon.name}"></div>
       <div class="bar hp"><i id="monHp" style="width:${B.mon.hp / B.mon.max * 100}%;background:var(--red)"></i></div>
       <div class="hplabel" id="monHpLbl">${B.sp ? '封印' : 'HP'} ${B.mon.hp}/${B.mon.max}</div>
     </div>
@@ -2951,7 +3007,7 @@ function renderBattle(){
       <div class="hplabel" id="heroHpLbl">Lv${S.lv}　HP ${B.heroHp}/${maxHpOf(S.lv)}　MP ${B.mp}/${maxMpOf(S.lv)}</div>
     </div>
   </div>
-  <div class="msg" id="msg">${B.mon.name}があらわれた！</div>
+  <div class="msg" id="msg">${B.mon.lucky ? 'まぼろしの福鬼が あらわれた！ にげられる前に たおせ！' : B.mon.name + 'があらわれた！'}</div>
   ${spSealBar()}
   ${itemBar()}
   <section class="sheet" id="sheet"></section>`;
@@ -3278,7 +3334,8 @@ function defeat(ups){
   $('#monArt img').style.animation = 'none';
   $('#monArt').classList.add(B.mon.boss ? 'die-boss' : 'die');
   if (B.mon.boss) anim($('#arena'), 'shake-big', 550);
-  const bonus = Math.round(B.mon.boss ? 60 + B.idx * 10 : 15 + B.idx * 3) * (B.mon.shiny ? 3 : 1);
+  const bonus = Math.round(B.mon.boss ? 60 + B.idx * 10 : 15 + B.idx * 3) * (B.mon.shiny ? 3 : 1) * (B.mon.lucky ? 5 : 1);
+  if (B.mon.lucky) { S.tama += 20; S.items.potion++; toast('まぼろしの福鬼を たおした！ 玉鋼20と きずぐすりを 手に入れた！'); }
   const more = addExp(bonus); ups = ups.concat(more);
   S.beaten[B.sid] = (S.beaten[B.sid] || 0) + 1;
   track('kill'); if (B.mon.boss) track('boss');
