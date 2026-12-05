@@ -302,6 +302,13 @@ img.px{image-rendering:pixelated}
 .shg span{font-size:12px;text-align:center}
 #monArt.lucky img{filter:drop-shadow(0 0 12px #fff3b0) drop-shadow(0 0 24px #ffb000)}
 #monArt.lucky::before{content:"福";position:absolute;left:0;top:0;font-family:var(--brush);font-size:30px;color:#ffd84d;text-shadow:2px 2px 0 #a01020;animation:pulse .8s infinite}
+.dbgflag{position:fixed;top:6px;right:6px;z-index:50;background:#d7263d;color:#fff;border:2px solid #000;border-radius:6px;font-size:12px;padding:4px 8px}
+.dbg{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;width:100%;text-align:left;align-items:center;max-height:60vh;overflow:auto}
+.dbg b{color:var(--gold);font-weight:normal;font-size:13px}
+.dbg div{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
+.dbgst .btn{min-width:3.2em;padding:4px 6px}
+.dbgbar{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:60;display:flex;gap:6px;background:rgba(160,0,20,.85);padding:6px;border-radius:8px;border:2px solid #000}
+.dbgbar button{background:#fff;color:#000;border:0;border-radius:4px;padding:6px 10px;font-size:14px}
 .daily .dq{display:flex;flex-direction:column;gap:8px}
 .quest{background:#0f1430;border:2px solid #5a3044;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .quest.done{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.25)}
@@ -1346,8 +1353,12 @@ CHAPTERS.forEach((ch, ci) => {
 const DEF = {lv:1, exp:0, cleared:{}, beaten:{}, weak:{}, mode:'mix', kaki:'hand', sound:true, bgm:true, total:0,
   login:{last:'', streak:0, days:0}, daily:null, items:{potion:0, seed:0}, stamps:{}, rival:{}, allies:[], kisho:{}, mastery:{}, log:{}, goal:20, dex:{}, dexRw:0, stars:{}, tama:0, swords:{bokuto:0}, sword:'bokuto', hyaku:{best:0}, revDone:'', ending:false, special:{lv:1, best:0, met:false}, job:'hero', jobsUsed:{hero:true}};
 let S = JSON.parse(JSON.stringify(DEF));
-try { const d = JSON.parse(localStorage.getItem('kanjioni6') || 'null'); if (d) S = Object.assign(JSON.parse(JSON.stringify(DEF)), d); } catch (e) {}
-function save(){ try { localStorage.setItem('kanjioni6', JSON.stringify(S)); } catch (e) {} }
+// デバッグモード中は 本当の記録とは別の場所に保存する（子どもの記録をこわさない）
+const DBG_ON = (() => { try { return localStorage.getItem('kanjioni6_dbgOn') === '1'; } catch (e) { return false; } })();
+const SAVE_KEY = DBG_ON ? 'kanjioni6_debug' : 'kanjioni6';
+const DBG = {shiny: false, lucky: false};
+try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d) S = Object.assign(JSON.parse(JSON.stringify(DEF)), d); } catch (e) {}
+function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 // 「手で書く」をふだんの答え方にする（前の記録も 一度だけ 手で書くに切りかえる）
 if (!S.handDefault) { S.kaki = 'hand'; S.handDefault = true; save(); }
 // 前のバージョン（章ごとに1ステージ）のクリア記録を、その章の最初のステージにうつす
@@ -1978,7 +1989,7 @@ function renderMap(){
   const need = needExp(S.lv), weakN = Object.keys(S.weak).length;
   $('#app').innerHTML = `
   <header style="display:flex;flex-direction:column;gap:4px">
-    <h1>漢字鬼斬り帖</h1>
+    <h1 id="title">漢字鬼斬り帖</h1>${DBG_ON ? '<button class="dbgflag" id="dbgOpen">DEBUG</button>' : ''}
     <p class="sub">「よみ」「かき」「部首」に正解するたびに 剣士の刀が鬼を斬る！ 漢字の力で 鬼の王をたおせ。</p>
   </header>
   <section class="herocard">
@@ -2071,6 +2082,8 @@ function renderMap(){
   <p class="sub" style="font-size:12px">手書きの丸つけには書き順データ <a href="https://kanjivg.tagaini.net/" style="color:var(--muted)">KanjiVG</a>（Ulrich Apel, CC BY-SA 3.0）を、BGMの楽器の音に FluidR3 GM（Frank Wen）を使っています。</p>`;
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { S.mode = b.dataset.v; save(); renderMap(); });
   document.querySelectorAll('#kakiSeg button').forEach(b => b.onclick = () => { S.kaki = b.dataset.v; save(); renderMap(); });
+  $('#title').onclick = dbgTap;
+  if (DBG_ON) $('#dbgOpen').onclick = showDebug;
   document.querySelectorAll('.stage').forEach(b => b.onclick = () => { SE.tap(); b.dataset.s === 'sp' ? startSpecial() : startStage(b.dataset.s); });
   $('#sound').onclick = () => { S.sound = !S.sound; save(); renderMap(); };
   $('#bgm').onclick = () => { S.bgm = !S.bgm; save(); BGM.unlock(); BGM.refresh(); renderMap(); };
@@ -2911,7 +2924,7 @@ function rollStageMons(st){
   const nLocal = Math.random() < .5 ? 1 : 2;
   const picks = fresh(local).slice(0, nLocal).concat(fresh(visit).slice(0, 4 - nLocal));
   // 3%で まぼろしの福鬼が まぎれこむ
-  if (Math.random() < .03) picks[Math.floor(Math.random() * 4)] = Object.assign({lucky: true}, pick(ONI_ALL.filter(x => x.rare)));
+  if (DBG.lucky || Math.random() < .03) picks[Math.floor(Math.random() * 4)] = Object.assign({lucky: true}, pick(ONI_ALL.filter(x => x.rare)));
   return shuffle(picks);
 }
 const MON_POOL_OLD = () => STAGE_LIST.flatMap(st => st.mons.slice(0, 4).map((m, i) => [st.art + '_' + (i + 1), m[0], m[1]]));
@@ -3161,6 +3174,95 @@ function showLog(){
   });
 }
 
+// ===== ひみつのデバッグモード（保護者用）=====
+// 入り方：マップの題字「漢字鬼斬り帖」を 3秒以内に7回タップ → あいことば 6191
+const DBG_CODE = '6191';
+let dbgTaps = [];
+function dbgTap(){
+  const t = Date.now(); dbgTaps = dbgTaps.filter(x => t - x < 3000).concat(t);
+  if (dbgTaps.length < 7) return;
+  dbgTaps = [];
+  if (DBG_ON) return showDebug();
+  overlay(`<h3>あいことば</h3><input id="dbgPw" type="password" inputmode="numeric" autocomplete="off" maxlength="8" style="font-size:24px;width:8em;text-align:center">
+    <div class="row"><button class="btn" data-close>やめる</button><button class="btn gold" id="dbgGo">OK</button></div>`, () => {
+    $('#dbgPw').focus();
+    $('[data-close]').onclick = closeOv;
+    $('#dbgGo').onclick = () => {
+      if ($('#dbgPw').value !== DBG_CODE) { closeOv(); return; }   // まちがいは何も言わずに閉じる
+      try { localStorage.setItem('kanjioni6_dbgOn', '1'); } catch (e) {}
+      location.reload();
+    };
+  });
+}
+function dbgUnlockAll(){
+  STAGE_LIST.forEach(st => { S.cleared[st.id] = Math.max(1, S.cleared[st.id] || 0); S.stars[st.id] = 3; S.rival[st.id] = true; });
+  S.cleared.final = S.cleared.final || 1; S.cleared.final2 = S.cleared.final2 || 1; S.ending = true;
+  S.allies = ALLY_ORDER.slice();
+  S.lv = Math.max(S.lv, 30); S.exp = 0;
+  S.items = {potion: 99, seed: 99};
+  S.tama = 9999; SWORDS.forEach(w => S.swords[w.id] = 3);
+  S.special = {lv: SP_MAX, best: SP_MAX, met: true};
+  dexList().forEach(x => S.dex[x.key] = {n: 1, gold: true});
+  S.jobsUsed = Object.fromEntries(Object.keys(JOBS).map(k => [k, true]));
+  save();
+}
+function showDebug(){
+  const stages = STAGE_LIST.map(st => `<button class="btn small" data-go="${st.id}">${st.ci + 1}-${st.si + 1}</button>`).join('');
+  overlay(`<h3>デバッグモード</h3>
+    <p class="small-num">本当の記録とは別に保存しています。子どもの記録は変わりません。</p>
+    <div class="dbg">
+      <b>開放</b><div><button class="btn small gold" id="dbgAll">ぜんぶ開放</button><button class="btn small" id="dbgReset">デバッグの記録をリセット</button></div>
+      <b>レベル</b><div><input id="dbgLv" type="number" min="1" max="99" value="${S.lv}" style="width:4em"><button class="btn small" id="dbgLvSet">設定</button>
+        <button class="btn small" id="dbgTama">玉鋼+1000</button><button class="btn small" id="dbgItem">アイテム99</button></div>
+      <b>ステージ</b><div class="dbgst">${stages}</div>
+      <b>特別</b><div><button class="btn small" data-go="weak">にがて</button><button class="btn small" id="dbgRev">鬼の再来</button><button class="btn small" id="dbgHyaku">百人組手</button>
+        <button class="btn small" data-go="final">終章</button><button class="btn small" data-go="final2">終章・弐</button><button class="btn small" id="dbgSp">スペシャル</button></div>
+      <b>鬼</b><div><label><input type="checkbox" id="dbgShiny" ${DBG.shiny ? 'checked' : ''}> 色ちがいを出す</label>
+        <label><input type="checkbox" id="dbgLucky" ${DBG.lucky ? 'checked' : ''}> 福鬼を出す</label></div>
+      <b>その他</b><div><button class="btn small" id="dbgLog">スズネの記録サンプル</button><button class="btn small" id="dbgLogin">ログインボーナス</button></div>
+      <b>BGM</b><div class="dbgst">${Object.keys(SONGS).map(k => `<button class="btn small" data-song="${k}">${k}</button>`).join('')}<button class="btn small" id="dbgStop">■</button></div>
+    </div>
+    <div class="row"><button class="btn" id="dbgExit">デバッグを終わる</button><button class="btn gold" data-close>とじる</button></div>`, () => {
+    document.querySelector('.ovbox').classList.add('wide');
+    const done = msg => { save(); closeOv(); renderMap(); if (msg) toast(msg); };
+    $('[data-close]').onclick = () => { closeOv(); renderMap(); };
+    $('#dbgAll').onclick = () => { dbgUnlockAll(); done('ぜんぶ開放しました'); };
+    $('#dbgReset').onclick = () => { try { localStorage.removeItem('kanjioni6_debug'); } catch (e) {} location.reload(); };
+    $('#dbgLvSet').onclick = () => { S.lv = Math.max(1, Math.min(99, +$('#dbgLv').value || 1)); S.exp = 0; done('Lv' + S.lv + ' にしました'); };
+    $('#dbgTama').onclick = () => { S.tama += 1000; done('玉鋼 +1000'); };
+    $('#dbgItem').onclick = () => { S.items = {potion: 99, seed: 99}; done('アイテム 99こ'); };
+    document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { closeOv(); startStage(b.dataset.go); });
+    $('#dbgRev').onclick = () => { ALL.slice(0, 20).forEach(a => S.mastery[a.id] = {lv: 1, due: today()}); S.revDone = ''; save(); closeOv(); startStage('rev'); };
+    $('#dbgHyaku').onclick = () => { closeOv(); startHyaku(); };
+    $('#dbgSp').onclick = () => { closeOv(); startSpecial(); };
+    $('#dbgShiny').onchange = e => DBG.shiny = e.target.checked;
+    $('#dbgLucky').onchange = e => DBG.lucky = e.target.checked;
+    $('#dbgLog').onclick = () => {
+      for (let i = 0; i < 14; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (i % 5 === 3) continue;
+        const q = 8 + Math.round(Math.random() * 30), ok = Math.round(q * (.65 + Math.random() * .3));
+        S.log[ymd(d)] = {q, ok, yomi: Math.round(q * .3), kaki: Math.round(q * .55), bushu: Math.round(q * .15), sec: q * 14, first: '17:10', last: '17:40'}; }
+      save(); closeOv(); showLog();
+    };
+    $('#dbgLogin').onclick = () => { S.login.last = ''; save(); closeOv(); renderMap(); setTimeout(checkLogin, 100); };
+    document.querySelectorAll('[data-song]').forEach(b => b.onclick = () => BGM.play(b.dataset.song));
+    $('#dbgStop').onclick = () => BGM.stop();
+    $('#dbgExit').onclick = () => { try { localStorage.removeItem('kanjioni6_dbgOn'); } catch (e) {} BGM.stop(); location.reload(); };
+  });
+}
+// バトル中の デバッグボタン（正解・まちがい・鬼をたおす）
+function dbgBattleBar(){
+  if (!DBG_ON || !B || $('#dbgBar')) return;
+  const bar = document.createElement('div'); bar.id = 'dbgBar'; bar.className = 'dbgbar';
+  bar.innerHTML = '<button data-d="ok">○正解</button><button data-d="ng">×</button><button data-d="kill">鬼をたおす</button>';
+  document.body.appendChild(bar);
+  bar.onclick = e => {
+    const d = e.target.dataset.d; if (!d || !B || B.busy || !B.q || $('#talk') || $('#ov')) return;
+    if (d === 'kill' && B.mon) B.mon.hp = 1;
+    d === 'ng' ? onWrong(false) : onCorrect();
+  };
+}
+setInterval(() => { if (!B) $('#dbgBar')?.remove(); else dbgBattleBar(); }, 500);
+
 // ===== オーバーレイ =====
 function overlay(html, after){
   closeOv();
@@ -3198,7 +3300,7 @@ function spawn(){
   }
   if (B.sid === 'rev') { const [img, name, type] = pick(MON_POOL()); Object.assign(B.mon, {img, name: '再来・' + name, type, revival: true}); }
   // 色ちがいの鬼（めずらしい・金色）
-  if (!B.sp && !B.mon.boss && Math.random() < .05) { B.mon.shiny = true; B.mon.name = '金色の' + B.mon.name; }
+  if (!B.sp && !B.mon.boss && (DBG.shiny || Math.random() < .05)) { B.mon.shiny = true; B.mon.name = '金色の' + B.mon.name; }
   B.mon.hp = B.mon.max;
 }
 function nextItem(){
