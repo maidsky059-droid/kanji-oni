@@ -312,6 +312,8 @@ img.px{image-rendering:pixelated}
 .stage.kre{border-color:#c03050;background:linear-gradient(90deg,#3a0810,#1a0f16)}
 .stage.kre img{filter:drop-shadow(0 0 6px #ff3050)}
 .stage.kre.locked img{filter:grayscale(1) brightness(.5)}
+.moonguard{position:absolute;left:14%;top:18%;width:120px;height:120px;z-index:4;pointer-events:none;animation:moonfade .9s forwards}
+@keyframes moonfade{0%{opacity:0;transform:scale(.6) rotate(-30deg)}30%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2) rotate(20deg)}}
 .daily .dq{display:flex;flex-direction:column;gap:8px}
 .quest{background:#0f1430;border:2px solid #5a3044;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .quest.done{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.25)}
@@ -1403,7 +1405,7 @@ const JOBS = {
   ninja:   {name: '影の流派', lv: 15, atk: 1.1, hp: 1,    mp: 1,   color: '#c0c8ff',
             desc: 'すばやい身のこなしの かげの剣', skill: {name: '影・残像', mp: 6, desc: '次に2回まちがえても ダメージをうけない'}},
   sage:    {name: '月の流派', lv: 20, atk: 1,   hp: 1,    mp: 1.5, color: '#c8d8ff',
-            desc: 'すべてを見通す 心眼の剣', skill: {name: '月・心眼', mp: 5, desc: '4たくが2たくになる／手書きのときは お手本がうすく出る'}},
+            desc: 'すべてを見通す 心眼の剣', skill: {name: '月・心眼', mp: 5, desc: '答えが見える守りの型：4たくが2たくに／手書きはお手本がうすく出る。その1問は 正解しても こうげきできないが、まちがえても ダメージを受けない'}},
 };
 const jobId = () => (JOBS[S.job] ? S.job : 'hero');
 const JOB = () => JOBS[jobId()];
@@ -2306,7 +2308,7 @@ function skillBtn(){
   const j = JOB(), sk = j.skill, noDmg = B.sp && jobId() === 'mage';
   const can = B.mp >= sk.mp && !noDmg;
   return `<button class="btn small skillbtn" id="skillBtn" ${can ? '' : 'disabled'} title="${sk.desc}"><span class="mpcost">MP${sk.mp}</span>${sk.name}</button>
-    ${B.charge > 1 ? `<span class="buff">次の正解 ${B.charge}ばい</span>` : ''}${B.guard ? `<span class="buff">かげぶんしん のこり${B.guard}</span>` : ''}${B.hint ? '<span class="buff">ひらめき中</span>' : ''}`;
+    ${B.charge > 1 ? `<span class="buff">次の正解 ${B.charge}ばい</span>` : ''}${B.guard ? `<span class="buff">かげぶんしん のこり${B.guard}</span>` : ''}${B.hint ? '<span class="buff">心眼・守りの型</span>' : ''}`;
 }
 function castSkill(){
   const id = jobId(), sk = JOB().skill;
@@ -2324,7 +2326,7 @@ function castSkill(){
   if (id === 'warrior') { B.charge = 2.5; fx('glow', '#ff9a5a'); tone([[196,.1],[262,.1],[392,.2]], 'sawtooth', .06); $('#msg').textContent = '焔の刀が 赤くもえあがった！'; }
   if (id === 'priest') { B.heroHp = maxHpOf(S.lv); updateHeroHp(); fx('heal'); tone([[784,.1],[988,.1],[1175,.1],[1568,.3]], 'triangle', .07); $('#msg').textContent = '桜・いやしの舞！ HPが ぜんかいふくした！'; }
   if (id === 'ninja') { B.guard = 2; fx('clone'); tone([[1175,.05],[880,.05],[1175,.05]], 'square', .05); $('#msg').textContent = '影・残像！ 分身があらわれた！'; }
-  if (id === 'sage') { B.hint = true; applyHint(); fx('glow', '#9affc0'); tone([[659,.08],[880,.08],[1319,.25]], 'triangle', .06); $('#msg').textContent = '月・心眼！ こたえが見えてきた…'; }
+  if (id === 'sage') { B.hint = true; applyHint(); fx('glow', '#9affc0'); tone([[659,.08],[880,.08],[1319,.25]], 'triangle', .06); $('#msg').textContent = '月・心眼！ こたえが見えてきた…（守りの型：この1問は こうげきも ダメージもない）'; }
   if (id === 'mage') {
     B.busy = true; fx('fire');
     tone([[110,.15],[147,.15],[220,.3]], 'sawtooth', .07);
@@ -2658,6 +2660,7 @@ function spCorrect(){
   spTimerStop();
   const sp = B.sp, q = B.q;
   logAnswer(q.kind, true); missedMark(q.it, true);
+  if (B.hint) { B.hint = false; gainMp(MP_GAIN()); B.streak++; B.correct++; S.total++; stampToday(); B.queue.splice(Math.floor(Math.random() * (B.queue.length + 1)), 0, sp.seals.find(x => x.key === q.seal)); return moonGuard(true); }
   B.charge = 1; B.chargeHeal = false; B.hint = false; gainMp(MP_GAIN());
   B.streak++; B.correct++; S.total++;
   stampToday(); track('correct'); track(q.kind); track('streak', B.streak);
@@ -3322,6 +3325,27 @@ function kishoRevivePanel(){
     <div class="meta">${r.sealed ? '今日は もう たおした。明日は べつの鬼将が よみがえる…' : `たおした鬼将が 日がわりで よみがえった！ 再戦するたびに 強くなる（強さ+${rec.wins * 15}%）・玉鋼30`}</div></div></button>`;
 }
 
+// 月・心眼（守りの型）：答えが見えるかわりに、その1問は こうげきも ダメージもない
+function moonGuard(ok){
+  B.busy = true;
+  const ar = $('#arena');
+  ar.insertAdjacentHTML('beforeend', '<div class="moonguard"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#c8d8ff" stroke-width="4" stroke-dasharray="8 6"/><path d="M62 22a30 30 0 1 0 0 56a24 24 0 1 1 0-56z" fill="#e8f0ff" opacity=".85"/></svg></div>');
+  setTimeout(() => $('.moonguard')?.remove(), 900);
+  tone([[880, .08], [1175, .2]], 'triangle', .05);
+  if (ok) {
+    anim($('#heroArt'), 'h-atk', 450);
+    $('#msg').textContent = `せいかい！ 心眼で 見切った。でも 守りの型なので こうげきは しない（${B.mon.name}も 動けない）`;
+    const ups = addExp(Math.round((10 + B.idx * 2) / 2)); save();
+    setTimeout(() => ups.length ? showLevelUp(ups, askNext) : askNext(), 1000);
+  } else {
+    anim($('#monArt'), B.mon.boss ? 'm-atk-boss' : 'm-atk', 600);
+    setTimeout(() => SE.tap(), 250);
+    $('#msg').textContent = `${B.mon.name}の こうげき！ …しかし 月の守りで ダメージを うけない！`;
+    if (B.sp) setTimeout(() => spTimerStop(), 0);
+    setTimeout(() => { if (B && $('#heroArt')) askNext(); }, 1300);
+  }
+}
+
 // ===== オーバーレイ =====
 function overlay(html, after){
   closeOv();
@@ -3582,8 +3606,10 @@ function onCorrect(){
   if (S.weak[it.id]) { S.weak[it.id]--; if (S.weak[it.id] <= 0) delete S.weak[it.id]; }
   const ult = hasSkill('hissatsu') && B.streak >= 5 && B.streak % 5 === 0;
   const crit = !ult && hasSkill('tame') && B.streak >= 3 && B.streak % 3 === 0;
-  const charge = B.charge || 1, chargeHeal = B.chargeHeal; B.charge = 1; B.chargeHeal = false; B.hint = false;
+  const moon = B.hint;
+  const charge = B.charge || 1, chargeHeal = B.chargeHeal; B.charge = moon ? charge : 1; B.chargeHeal = moon ? chargeHeal : false; B.hint = false;
   gainMp(MP_GAIN());
+  if (moon) return moonGuard(true);
   if (chargeHeal) { B.heroHp = Math.min(maxHpOf(S.lv), B.heroHp + Math.round(maxHpOf(S.lv) * .2)); updateHeroHp(); }
   let base = atkOf(S.lv) * swAtk(B.q.kind) * charge * (B.power || 1) * (hasSkill('aura') ? 1.2 : 1) * (B.mon.boss && hasSkill('tenku') ? 1.5 : 1);
   const hits = (ult ? [3.2] : crit ? (hasSkill('renzoku') ? [1.5, 1.5] : [1.8]) : [1]).map(m => Math.round(base * m * (0.9 + Math.random() * .2)));
@@ -3632,8 +3658,10 @@ function onWrong(self){
   S.weak[it.id] = Math.min(3, (S.weak[it.id] || 0) + 2);
   save();
   if (B.sp) spTimerStop();
-  const boss = B.mon.boss, guarded = B.guard > 0;
+  const moon = B.hint;
   B.hint = false;
+  if (moon) return moonGuard(false);
+  const boss = B.mon.boss, guarded = B.guard > 0;
   if (guarded) { B.guard--; refreshItemBar(); }
   if (B.sp) { B.queue.splice(Math.floor(Math.random() * (B.queue.length + 1)), 0, B.sp.seals.find(x => x.key === B.q.seal)); if (!guarded) spHeal(); }
   anim($('#monArt'), boss ? 'm-atk-boss' : 'm-atk', boss ? 750 : 600);
