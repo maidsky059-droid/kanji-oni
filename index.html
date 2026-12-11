@@ -309,6 +309,9 @@ img.px{image-rendering:pixelated}
 .dbgst .btn{min-width:3.2em;padding:4px 6px}
 .dbgbar{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:60;display:flex;gap:6px;background:rgba(160,0,20,.85);padding:6px;border-radius:8px;border:2px solid #000}
 .dbgbar button{background:#fff;color:#000;border:0;border-radius:4px;padding:6px 10px;font-size:14px}
+.stage.kre{border-color:#c03050;background:linear-gradient(90deg,#3a0810,#1a0f16)}
+.stage.kre img{filter:drop-shadow(0 0 6px #ff3050)}
+.stage.kre.locked img{filter:grayscale(1) brightness(.5)}
 .daily .dq{display:flex;flex-direction:column;gap:8px}
 .quest{background:#0f1430;border:2px solid #5a3044;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .quest.done{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.25)}
@@ -1351,7 +1354,7 @@ CHAPTERS.forEach((ch, ci) => {
 
 // ===== セーブ =====
 const DEF = {lv:1, exp:0, cleared:{}, beaten:{}, weak:{}, mode:'mix', kaki:'hand', sound:true, bgm:true, total:0,
-  login:{last:'', streak:0, days:0}, daily:null, items:{potion:0, seed:0}, stamps:{}, rival:{}, allies:[], kisho:{}, mastery:{}, log:{}, goal:20, dex:{}, dexRw:0, stars:{}, tama:0, swords:{bokuto:0}, sword:'bokuto', hyaku:{best:0}, revDone:'', ending:false, special:{lv:1, best:0, met:false}, job:'hero', jobsUsed:{hero:true}};
+  login:{last:'', streak:0, days:0}, daily:null, items:{potion:0, seed:0}, stamps:{}, rival:{}, allies:[], kisho:{}, mastery:{}, missed:{}, kishoRe:{}, log:{}, goal:20, dex:{}, dexRw:0, stars:{}, tama:0, swords:{bokuto:0}, sword:'bokuto', hyaku:{best:0}, revDone:'', ending:false, special:{lv:1, best:0, met:false}, job:'hero', jobsUsed:{hero:true}};
 let S = JSON.parse(JSON.stringify(DEF));
 // デバッグモード中は 本当の記録とは別の場所に保存する（子どもの記録をこわさない）
 const DBG_ON = (() => { try { return localStorage.getItem('kanjioni6_dbgOn') === '1'; } catch (e) { return false; } })();
@@ -1360,6 +1363,9 @@ const DBG = {shiny: false, lucky: false};
 try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d) S = Object.assign(JSON.parse(JSON.stringify(DEF)), d); } catch (e) {}
 function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 // 「手で書く」をふだんの答え方にする（前の記録も 一度だけ 手で書くに切りかえる）
+// まちがえた問題の記録を、前の記録（にがて・覚えた度0）から作る（一度だけ）
+if (!S.missedInit) { S.missed = S.missed || {}; Object.keys(S.weak || {}).forEach(id => S.missed[id] = S.missed[id] || {n: 1, ok: 0});
+  Object.entries(S.mastery || {}).forEach(([id, m]) => { if (!m.lv && m.last) S.missed[id] = S.missed[id] || {n: 1, ok: 0}; }); S.missedInit = true; save(); }
 if (!S.handDefault) { S.kaki = 'hand'; S.handDefault = true; save(); }
 // 前のバージョン（章ごとに1ステージ）のクリア記録を、その章の最初のステージにうつす
 for (const ch of CHAPTERS) if (S.cleared[ch.id]) { S.cleared[ch.id + '-1'] = Math.max(S.cleared[ch.id + '-1'] || 0, S.cleared[ch.id]); delete S.cleared[ch.id]; }
@@ -2017,8 +2023,8 @@ function renderMap(){
       <h2>スペシャルステージ</h2>
       <button class="stage spstage" data-s="sp">
         <img class="px" src="assets/${SP_LEVELS[lv].form}.png" alt="" style="${sp.met ? '' : 'filter:brightness(0) drop-shadow(0 0 6px #c040ff)'}">
-        <div style="min-width:0"><div class="nm">見なおしシート「十月までの漢字のまとめ」</div>
-        <div class="meta">テストの50問だけが出る・何度でもちょうせんできる<br>隠しボス：${sp.met ? `<b style="color:#ff8a8a">${SP_LEVELS[lv].name} Lv${lv}</b>` : '？？？'}${sp.best ? `　さいこう Lv${sp.best} げきは` : ''}</div>
+        <div style="min-width:0"><div class="nm">まちがえた漢字の総復習</div>
+        <div class="meta">これまでに まちがえた問題 ${(() => { const M = S.missed || {}, n = Object.keys(M).length, fixed = Object.values(M).filter(m => (m.ok || 0) >= 2).length; return `${n}問（直った ${fixed}）`; })()}から 最大${SP_N}問・何度でもちょうせんできる<br>隠しボス：${sp.met ? `<b style="color:#ff8a8a">${SP_LEVELS[lv].name} Lv${lv}</b>` : '？？？'}${sp.best ? `　さいこう Lv${sp.best} げきは` : ''}</div>
         <div class="splv">${Array.from({length: SP_MAX}, (_, i) => `<i class="${i < (sp.best || 0) ? 'won' : i === lv - 1 && sp.met ? 'now' : ''}">${i + 1}</i>`).join('')}</div></div>
       </button></section>`; })()}
   <section class="panel">
@@ -2083,8 +2089,9 @@ function renderMap(){
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { S.mode = b.dataset.v; save(); renderMap(); });
   document.querySelectorAll('#kakiSeg button').forEach(b => b.onclick = () => { S.kaki = b.dataset.v; save(); renderMap(); });
   $('#title').onclick = dbgTap;
+  const kb = $('#kreBtn'); if (kb) kb.onclick = e => { e.stopPropagation(); SE.tap(); startKisho(); };
   if (DBG_ON) $('#dbgOpen').onclick = showDebug;
-  document.querySelectorAll('.stage').forEach(b => b.onclick = () => { SE.tap(); b.dataset.s === 'sp' ? startSpecial() : startStage(b.dataset.s); });
+  document.querySelectorAll('.stage[data-s]').forEach(b => b.onclick = () => { SE.tap(); b.dataset.s === 'sp' ? startSpecial() : startStage(b.dataset.s); });
   $('#sound').onclick = () => { S.sound = !S.sound; save(); renderMap(); };
   $('#bgm').onclick = () => { S.bgm = !S.bgm; save(); BGM.unlock(); BGM.refresh(); renderMap(); };
   $('#weakList').onclick = showWeakList;
@@ -2492,7 +2499,7 @@ function playStageBGM(){
 
 // ===== スペシャルステージ：隠しボス「墨鬼大将」=====
 // 問題1つ1つが「封印」。正解した問題の封印がやぶれ、ぜんぶやぶるとたおせる。たおすたびにレベルが上がる。
-const SPECIAL = {id: 'sp', art: 'sp', bg: 'bgW28', name: 'スペシャル', area: '墨の異界（十月までの漢字のまとめ）', sky: ['#120820', '#3a1050'], key: [0, 0], diff: 6,
+const SPECIAL = {id: 'sp', art: 'sp', bg: 'bgW28', name: 'スペシャル', area: '墨の異界（まちがえた漢字の総復習）', sky: ['#120820', '#3a1050'], key: [0, 0], diff: 6,
   mons: [['墨鬼大将', 'dragon']], items: ITEMS.sp, special: true};
 function spLevel(){ return (S.special && S.special.lv) || 1; }
 // Lv1〜10 の強さ。問題はいつも50問。heal = まちがえると回復する封印の数、time = 1問の制限時間（秒）、
@@ -2521,10 +2528,25 @@ function spKind(it, lv){
   if (S.mode === 'kaki' || lv < 3) return 'kaki';
   return seededRand(it.id + ':' + lv)() < .7 ? 'kaki' : 'yomi';
 }
+// まちがえた問題の総復習：まだ直っていない（あとで続けて正解していない）ものから順に、最大30問
+const SP_N = 30;
+function missedItems(){
+  const M = S.missed || {};
+  return ALL.filter(a => M[a.id]).sort((a, b) => (M[a.id].ok || 0) - (M[b.id].ok || 0) || M[b.id].n - M[a.id].n);
+}
+function spItems(){
+  let L = missedItems().slice(0, SP_N);
+  if (L.length < 10) {   // まちがいが少ないうちは、まだ覚えていない問題で おぎなう
+    const have = new Set(L.map(a => a.id));
+    L = L.concat(shuffle(ALL.filter(a => !have.has(a.id) && starOf(a.id) < 3 && a.sid !== 'sp')).slice(0, 10 - L.length));
+  }
+  return shuffle(L);
+}
 function startSpecial(){
   const lv = spLevel(), rule = spRule(lv);
-  const seals = ITEMS.sp.map(it => { const kind = spKind(it, lv); return {key: it.id + ':' + kind, it, kind}; });
-  B = {st: SPECIAL, sid: 'sp', art: 'sp', idx: 6, items: ITEMS.sp, queue: [], mi: 0, heroHp: maxHpOf(S.lv), mp: maxMpOf(S.lv), streak: 0, correct: 0, wrong: 0, busy: false, power: 1, charge: 1, guard: 0, hint: false,
+  const spIts = spItems();
+  const seals = spIts.map(it => { const kind = spKind(it, lv); return {key: it.id + ':' + kind, it, kind}; });
+  B = {st: SPECIAL, sid: 'sp', art: 'sp', idx: 6, items: spIts, queue: [], mi: 0, heroHp: maxHpOf(S.lv), mp: maxMpOf(S.lv), streak: 0, correct: 0, wrong: 0, busy: false, power: 1, charge: 1, guard: 0, hint: false,
     sp: {lv, rule, seals, remain: new Set(seals.map(x => x.key))}, bossShown: true};
   B.mon = {name: `${rule.name} Lv${lv}`, type: 'dragon', boss: true, special: true, img: rule.form, max: seals.length, hp: seals.length, atk: rule.atk};
   S.special = Object.assign({lv: 1, best: 0, met: false}, S.special || {}, {met: true}); save();
@@ -2557,7 +2579,7 @@ function spIntro(){
 function spAmbient(){
   const ar = $('#arena'), L = B.sp.rule; if (!ar) return;
   const layer = document.createElement('div'); layer.className = 'spamb';
-  const chars = [...new Set(ITEMS.sp.flatMap(it => [...it.target]).filter(c => /[一-鿿]/.test(c)))];
+  const chars = [...new Set(B.items.flatMap(it => [...it.target]).filter(c => /[一-鿿]/.test(c)))];
   const n = 6 + L.fx * 4;
   for (let i = 0; i < n; i++) {
     const k = document.createElement('span'); k.textContent = pick(chars);
@@ -2635,7 +2657,7 @@ function sealBreak(text){
 function spCorrect(){
   spTimerStop();
   const sp = B.sp, q = B.q;
-  logAnswer(q.kind, true);
+  logAnswer(q.kind, true); missedMark(q.it, true);
   B.charge = 1; B.chargeHeal = false; B.hint = false; gainMp(MP_GAIN());
   B.streak++; B.correct++; S.total++;
   stampToday(); track('correct'); track(q.kind); track('streak', B.streak);
@@ -2685,7 +2707,7 @@ function spDefeat(ups){
     S.special.lv = Math.min(SP_MAX, lv + 1); S.special.best = Math.max(S.special.best || 0, lv);
     const reward = {exp: 150 + lv * 100, potion: 1, seed: lv >= 2 ? 1 : 0};
     ups = ups.concat(grant(reward));
-    if (lv === 3) toast('しょうごう「十月の漢字マスター」を手に入れた！');
+    if (lv === 3) toast('しょうごう「まちがい直しの名人」を手に入れた！');
     if (lv === 6) toast('しょうごう「封印やぶりの剣士」を手に入れた！');
     if (firstMax) toast('しょうごう「墨鬼を斬りし者」を手に入れた！');
     save();
@@ -2694,7 +2716,7 @@ function spDefeat(ups){
       <h3>${sp.rule.name} Lv${lv} をたおした！</h3>
       <p>${sp.seals.length}この封印をぜんぶやぶった！<br>正解 ${B.correct}問・まちがい ${B.wrong}問（正答率 ${rate}%）</p>
       <p>ほうび：${rewardText(reward)}</p>
-      ${last ? `<p style="color:var(--gold)">ついに 墨鬼大将・極を たおした！<br>十月までの漢字は かんぺきだ！${firstMax ? '<br>しょうごう「墨鬼を斬りし者」' : ''}</p>`
+      ${last ? `<p style="color:var(--gold)">ついに 墨鬼大将・極を たおした！<br>まちがえた漢字も もうこわくない！${firstMax ? '<br>しょうごう「墨鬼を斬りし者」' : ''}</p>`
              : `<p style="color:#ff8a8a">墨鬼は さらに強くなって よみがえる… 次は Lv${lv + 1}「${SP_LEVELS[lv + 1].name}」<br><small>${SP_LEVELS[lv + 1].note}</small></p>`}
       <div class="row"><button class="btn" id="spMap">マップへ</button><button class="btn gold" id="spAgain">${last ? 'もういちど Lv10' : `Lv${lv + 1} にちょうせん`}</button></div>`, () => {
       $('#spMap').onclick = () => { closeOv(); ups.length ? showLevelUp(ups, renderMap) : renderMap(); };
@@ -2753,7 +2775,8 @@ const hasAlly = id => (S.allies || []).includes(id);
 
 function kishoAppear(k){
   const a = atkOf(S.lv), x = 7 - k.n;   // 壱ほど x が大きい＝強い
-  B.mon = {name: k.name, kisho: k.n, boss: true, type: 'dragon', img: 'kisho' + k.n, max: Math.round(a * (7 + x * 1.6)), atk: Math.round(14 + x * 4 + B.idx * 2)};
+  const re = B.sid === 'kre' ? 1 + (((S.kishoRe || {})[k.n] || {}).wins || 0) * .15 : 1;
+  B.mon = {name: k.name, kisho: k.n, boss: true, type: 'dragon', img: 'kisho' + k.n, max: Math.round(a * (7 + x * 1.6) * re), atk: Math.round((14 + x * 4 + B.idx * 2) * re)};
   B.mon.hp = B.mon.max; B.bossShown = true;
   renderBattle();
   const ar = $('#arena');
@@ -2769,6 +2792,7 @@ function kishoDown(ups){
   SE.win(); BGM.stop();
   $('#monArt img').style.animation = 'none'; $('#monArt').classList.add('die-boss'); anim($('#arena'), 'shake-big', 550);
   S.kisho = Object.assign({}, S.kisho, {[k.n]: true});
+  if (B.sid === 'kre') { const rec = (S.kishoRe || {})[k.n] || {wins: 0}; S.kishoRe = Object.assign({}, S.kishoRe, {[k.n]: {wins: rec.wins + 1, last: today()}}); S.tama += 30; toast(`${k.num}ノ鬼将を ふたたび 封印した！ 玉鋼 +30`); }
   const bonus = 120 + (7 - k.n) * 60; ups = ups.concat(addExp(bonus)); save();
   $('#msg').textContent = `${k.num}ノ鬼将・${k.name}を たおした！ けいけんち +${bonus}`;
   setTimeout(() => talk(k.exit, () => allyJoin(k.ally, () => ups.length ? showLevelUp(ups, stageClear) : stageClear())), 1600);
@@ -2814,6 +2838,7 @@ function corpsPanel(){
     <h2>六鬼将　<small>たおした ${KISHO.filter(k => (S.kisho || {})[k.n]).length}/6</small></h2>
     <div class="kisholist">${KISHO.map(k => { const won = (S.kisho || {})[k.n];
       return `<div class="kisho ${won ? 'won' : ''}"><b>${k.num}</b><img class="px" src="assets/kisho${k.n}.png" alt=""><span>${won ? k.name : '？？？'}</span></div>`; }).join('')}</div>
+    <div class="stages" style="margin-top:8px">${kishoRevivePanel()}</div>
   </section>`;
 }
 // ===== 終章・弐：鬼の王・黒帝（人の姿 → 変身）=====
@@ -2875,8 +2900,14 @@ function kaiJoin(ups){
 // 1) 鬼の再来：問題ごとの「覚えた度」。正解するたびに 1日→3日→7日→14日 と間をあけて また出てくる
 const SRS_DAYS = [0, 1, 3, 7, 14];
 const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+function missedMark(it, ok){
+  S.missed = S.missed || {};
+  if (!ok) { const m = S.missed[it.id] || {n: 0, ok: 0}; m.n++; m.ok = 0; S.missed[it.id] = m; }
+  else if (S.missed[it.id]) S.missed[it.id].ok = (S.missed[it.id].ok || 0) + 1;
+}
 function master(it, ok){
   logAnswer(B && B.q ? B.q.kind : null, ok);
+  missedMark(it, ok);
   S.mastery = S.mastery || {};
   const m = S.mastery[it.id] || {lv: 0}, t = today();
   if (ok) {
@@ -3216,7 +3247,7 @@ function showDebug(){
         <button class="btn small" id="dbgTama">玉鋼+1000</button><button class="btn small" id="dbgItem">アイテム99</button></div>
       <b>ステージ</b><div class="dbgst">${stages}</div>
       <b>特別</b><div><button class="btn small" data-go="weak">にがて</button><button class="btn small" id="dbgRev">鬼の再来</button><button class="btn small" id="dbgHyaku">百人組手</button>
-        <button class="btn small" data-go="final">終章</button><button class="btn small" data-go="final2">終章・弐</button><button class="btn small" id="dbgSp">スペシャル</button></div>
+        <button class="btn small" data-go="final">終章</button><button class="btn small" data-go="final2">終章・弐</button><button class="btn small" id="dbgSp">スペシャル</button><button class="btn small" id="dbgKre">鬼将の復活</button></div>
       <b>鬼</b><div><label><input type="checkbox" id="dbgShiny" ${DBG.shiny ? 'checked' : ''}> 色ちがいを出す</label>
         <label><input type="checkbox" id="dbgLucky" ${DBG.lucky ? 'checked' : ''}> 福鬼を出す</label></div>
       <b>その他</b><div><button class="btn small" id="dbgLog">スズネの記録サンプル</button><button class="btn small" id="dbgLogin">ログインボーナス</button></div>
@@ -3235,6 +3266,7 @@ function showDebug(){
     $('#dbgRev').onclick = () => { ALL.slice(0, 20).forEach(a => S.mastery[a.id] = {lv: 1, due: today()}); S.revDone = ''; save(); closeOv(); startStage('rev'); };
     $('#dbgHyaku').onclick = () => { closeOv(); startHyaku(); };
     $('#dbgSp').onclick = () => { closeOv(); startSpecial(); };
+    $('#dbgKre').onclick = () => { const r = revivedKisho(); if (!r) return toast('まだ 鬼将を たおしていません'); if (S.kishoRe[r.k.n]) S.kishoRe[r.k.n].last = ''; save(); closeOv(); startKisho(); };
     $('#dbgShiny').onchange = e => DBG.shiny = e.target.checked;
     $('#dbgLucky').onchange = e => DBG.lucky = e.target.checked;
     $('#dbgLog').onclick = () => {
@@ -3263,6 +3295,33 @@ function dbgBattleBar(){
 }
 setInterval(() => { if (!B) $('#dbgBar')?.remove(); else dbgBattleBar(); }, 500);
 
+// ===== 六鬼将の復活（たおした鬼将が 日がわりで よみがえる）=====
+function dayNum(d = today()){ return Math.floor(new Date(d + 'T00:00').getTime() / 864e5); }
+function revivedKisho(){
+  const beaten = KISHO.filter(k => (S.kisho || {})[k.n]).sort((a, b) => b.n - a.n);
+  if (!beaten.length) return null;
+  const k = beaten[dayNum() % beaten.length];
+  return (S.kishoRe || {})[k.n] && S.kishoRe[k.n].last === today() ? {k, sealed: true} : {k, sealed: false};
+}
+const KRE_STAGE = {id: 'kre', art: 'o41', bg: 'bgW24', name: '六鬼将 再戦', area: '鬼将の復活', sky: ['#300810', '#702030'], key: [-3, 4], diff: 5, mons: [['復活の鬼将', 'dragon']]};
+function startKisho(){
+  const r = revivedKisho(); if (!r || r.sealed) return;
+  const k = r.k, st = STAGE_LIST.find(x => x.id === k.stage);
+  KRE_STAGE.bg = st.bg; KRE_STAGE.area = `${k.num}ノ鬼将の復活（${st.area}）`;
+  const items = ITEMS[st.ch.id];
+  startStage('kre', items);
+  B.kre = k;
+  BGM.play('kisho', [6 - k.n, (6 - k.n) * 3]);
+  kishoAppear(k);
+}
+function kishoRevivePanel(){
+  const r = revivedKisho(); if (!r) return '';
+  const k = r.k, rec = (S.kishoRe || {})[k.n] || {wins: 0};
+  return `<button class="stage kre ${r.sealed ? 'locked' : ''}" id="kreBtn" ${r.sealed ? 'disabled' : ''}><img class="px" src="assets/kisho${k.n}.png" alt="">
+    <div style="min-width:0"><div class="nm">${r.sealed ? '封印中' : '復活！'} ${k.num}ノ鬼将・${k.name}${rec.wins ? ` <small>再戦${rec.wins}勝</small>` : ''}</div>
+    <div class="meta">${r.sealed ? '今日は もう たおした。明日は べつの鬼将が よみがえる…' : `たおした鬼将が 日がわりで よみがえった！ 再戦するたびに 強くなる（強さ+${rec.wins * 15}%）・玉鋼30`}</div></div></button>`;
+}
+
 // ===== オーバーレイ =====
 function overlay(html, after){
   closeOv();
@@ -3277,9 +3336,10 @@ function closeOv(){ const o = $('#ov'); o && o.remove(); }
 
 // ===== バトル =====
 let B = null;
-function startStage(sid){
-  const st = sid === 'weak' ? WEAK_STAGE : sid === 'rev' ? REV_STAGE : sid === 'final' ? FINAL_STAGE : sid === 'final2' ? FINAL2_STAGE : STAGE_LIST.find(s => s.id === sid);
-  const items = sid === 'weak' ? ALL.filter(a => S.weak[a.id]) : sid === 'rev' ? dueItems().slice(0, 15) : st.items;
+function startStage(sid, kreItems){
+  if (sid === 'kre' && !kreItems) { const r = revivedKisho(); if (r && !r.sealed) return startKisho(); B = null; return renderMap(); }
+  const st = sid === 'weak' ? WEAK_STAGE : sid === 'rev' ? REV_STAGE : sid === 'kre' ? KRE_STAGE : sid === 'final' ? FINAL_STAGE : sid === 'final2' ? FINAL2_STAGE : STAGE_LIST.find(s => s.id === sid);
+  const items = sid === 'weak' ? ALL.filter(a => S.weak[a.id]) : sid === 'rev' ? dueItems().slice(0, 15) : sid === 'kre' ? kreItems : st.items;
   if (!items.length) return;
   const idx = st.diff;
   B = {roll: st.ch ? rollStageMons(st) : null, st, sid, art: st.art, idx, items, queue: shuffle(items), mi: 0, heroHp: maxHpOf(S.lv), mp: maxMpOf(S.lv), streak: 0, correct: 0, wrong: 0, busy: false, power: 1, charge: 1, guard: 0, hint: false};
@@ -3688,7 +3748,7 @@ function defeat(ups){
 }
 function stageClear(){
   BGM.play('fanfare');
-  const extra = ['weak', 'rev'].includes(B.sid);
+  const extra = ['weak', 'rev', 'kre'].includes(B.sid);
   const firstClear = !extra && !S.cleared[B.sid];
   track('clear');
   if (!extra) S.cleared[B.sid] = (S.cleared[B.sid] || 0) + 1;
