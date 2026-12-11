@@ -314,6 +314,41 @@ img.px{image-rendering:pixelated}
 .stage.kre.locked img{filter:grayscale(1) brightness(.5)}
 .moonguard{position:absolute;left:14%;top:18%;width:120px;height:120px;z-index:4;pointer-events:none;animation:moonfade .9s forwards}
 @keyframes moonfade{0%{opacity:0;transform:scale(.6) rotate(-30deg)}30%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2) rotate(20deg)}}
+.tame{position:absolute;right:6px;top:34px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(80,0,10,.85);border:2px solid #ff5050;border-radius:8px;padding:4px 8px;animation:pulse .6s infinite}
+.tame b{font-weight:normal;color:#fff;font-size:13px}
+.tame span{display:flex;gap:4px}.tame i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:#300}
+.tame i.on{background:#ffd84d}
+.tame small{font-size:11px;color:#ffd0d0}
+.combo{position:absolute;left:8%;top:10%;z-index:6;pointer-events:none;color:#fff3b0;text-shadow:3px 3px 0 #000;animation:combo 1.1s forwards;display:flex;align-items:baseline;gap:4px}
+.combo b{font-family:var(--pixel);font-size:42px;color:#ffd84d}
+.combo span{font-family:var(--brush);font-size:22px}
+.combo.c5 b{color:#ff9a3a}.combo.c10 b{color:#ff4a6a;font-size:56px}
+@keyframes combo{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.25)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.skillcall.ougi{color:#ff6a8a}.skillcall.tamehit{color:#ff3030;font-size:44px}.skillcall.tamebreak{color:#ffd84d}
+.finisher{position:absolute;inset:0;z-index:7;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.finisher .fk{position:absolute;font-family:var(--kyokasho);font-weight:700;font-size:clamp(90px,26vw,180px);color:#fff;text-shadow:0 0 18px #ffd84d,4px 4px 0 #000;line-height:1}
+.finisher .top{clip-path:polygon(0 0,100% 0,100% 38%,0 62%);animation:fktop 1.4s forwards}
+.finisher .bot{clip-path:polygon(0 62%,100% 38%,100% 100%,0 100%);animation:fkbot 1.4s forwards}
+.finisher .fline{position:absolute;left:10%;right:10%;top:50%;height:4px;background:#fff;box-shadow:0 0 16px #ffd84d;transform:rotate(-14deg) scaleX(0);animation:fline 1.4s forwards}
+@keyframes fktop{0%{opacity:0;transform:scale(1.6)}20%{opacity:1;transform:scale(1)}45%{transform:none}100%{opacity:0;transform:translate(-30px,-40px) rotate(-6deg)}}
+@keyframes fkbot{0%{opacity:0;transform:scale(1.6)}20%{opacity:1;transform:scale(1)}45%{transform:none}100%{opacity:0;transform:translate(30px,40px) rotate(6deg)}}
+@keyframes fline{0%,25%{transform:rotate(-14deg) scaleX(0)}40%{transform:rotate(-14deg) scaleX(1)}100%{opacity:0;transform:rotate(-14deg) scaleX(1)}}
+.gattaibtn{position:relative;overflow:hidden;min-width:9em}
+.gattaibtn i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3a6aff,#9a6aff);opacity:.45}
+.gattaibtn span{position:relative}
+.gattaibtn.ready{border-color:var(--gold);animation:pulse .8s infinite}
+.gcut{position:absolute;left:0;right:0;top:20%;z-index:8;display:flex;align-items:center;gap:12px;padding:8px 16px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.85) 15%,rgba(0,0,0,.85) 85%,transparent);border-top:2px solid var(--gc);border-bottom:2px solid var(--gc);animation:gcut 1.8s forwards}
+.gcut img{height:96px}
+.gcut div{display:flex;flex-direction:column}
+.gcut b{font-family:var(--brush);font-weight:400;font-size:clamp(26px,6vw,40px);color:var(--gc);text-shadow:2px 2px 0 #000}
+.gcut small,.gcut span{font-size:13px;color:#fff}
+@keyframes gcut{0%{opacity:0;transform:translateX(-60%)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translateX(40%)}}
+.gfire{position:absolute;left:10%;top:12%;z-index:8;display:flex;align-items:center;gap:8px;animation:gcut 1.3s forwards;pointer-events:none}
+.gfire img{height:120px;filter:drop-shadow(0 0 12px var(--gc))}
+.gfire b{font-family:var(--brush);font-weight:400;font-size:clamp(30px,7vw,48px);color:var(--gc);text-shadow:3px 3px 0 #000}
+#monArt.awake img{filter:hue-rotate(-30deg) saturate(1.8) brightness(.95) drop-shadow(0 0 10px #ff2040) drop-shadow(0 0 22px #ff0000)!important}
+#monArt.awake::before{content:"怒";position:absolute;left:4%;top:2%;font-family:var(--brush);font-size:30px;color:#ff4050;text-shadow:2px 2px 0 #000;animation:pulse .7s infinite}
+.awakecall b{color:#ff4050!important}
 .daily .dq{display:flex;flex-direction:column;gap:8px}
 .quest{background:#0f1430;border:2px solid #5a3044;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .quest.done{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.25)}
@@ -2248,6 +2283,7 @@ function itemBar(){
 }
 function bindItems(){
   const sb = $('#skillBtn'); if (sb) sb.onclick = castSkill;
+  const gb = $('#gattaiBtn'); if (gb) gb.onclick = castGattai;
   document.querySelectorAll('.itembtn').forEach(b => b.onclick = () => {
     const k = b.dataset.k; if (!S.items[k] || B.busy) return;
     if (k === 'potion') { if (B.heroHp >= maxHpOf(S.lv)) return toast('HPはまんたんだよ'); B.heroHp = maxHpOf(S.lv); updateHeroHp(); $('#msg').textContent = 'きずぐすりをつかった！ HPが全回復した！'; tone([[660,.08],[880,.08],[1175,.2]], 'triangle', .07); }
@@ -2308,7 +2344,8 @@ function skillBtn(){
   const j = JOB(), sk = j.skill, noDmg = B.sp && jobId() === 'mage';
   const can = B.mp >= sk.mp && !noDmg;
   return `<button class="btn small skillbtn" id="skillBtn" ${can ? '' : 'disabled'} title="${sk.desc}"><span class="mpcost">MP${sk.mp}</span>${sk.name}</button>
-    ${B.charge > 1 ? `<span class="buff">次の正解 ${B.charge}ばい</span>` : ''}${B.guard ? `<span class="buff">かげぶんしん のこり${B.guard}</span>` : ''}${B.hint ? '<span class="buff">心眼・守りの型</span>' : ''}`;
+    ${(S.allies || []).length && !B.sp && !B.hyaku ? `<button class="btn small gattaibtn ${(B.allyG || 0) >= 100 ? 'ready' : ''}" id="gattaiBtn" ${(B.allyG || 0) >= 100 && !B.gattai ? '' : 'disabled'}><i style="width:${B.allyG || 0}%"></i><span>${B.gattai ? '合体わざ 発動中' : `合体わざ ${B.allyG || 0}%`}</span></button>` : ''}
+    ${B.stun ? '<span class="buff">鬼がひるみ中 次2ばい</span>' : ''}${B.charge > 1 ? `<span class="buff">次の正解 ${B.charge}ばい</span>` : ''}${B.guard ? `<span class="buff">かげぶんしん のこり${B.guard}</span>` : ''}${B.hint ? '<span class="buff">心眼・守りの型</span>' : ''}`;
 }
 function castSkill(){
   const id = jobId(), sk = JOB().skill;
@@ -3346,6 +3383,97 @@ function moonGuard(ok){
   }
 }
 
+// ===== 戦闘を楽しくするしくみ =====
+// (2) ボスの「ため攻撃」：予告のあいだに 3問 正解すれば止められる。まちがえると 大技（2.5ばい）
+function tameCheck(){
+  if (!B || B.sp || B.hyaku || !B.mon || !B.mon.boss || B.mon.hp <= 0 || B.mon.tame || B.gattai) return renderTame();
+  B.bossQ = (B.bossQ || 0) + 1;
+  if (B.bossQ % 5 === 3) {
+    B.mon.tame = {left: 3, need: 3};
+    anim($('#monArt'), 'shake', 400); tone([[98, .25], [110, .25], [123, .4]], 'sawtooth', .06);
+    setTimeout(() => { if ($('#msg')) $('#msg').textContent = `${B.mon.name}が 力をためている！ 3問 正解して 大技を止めろ！`; }, 50);
+  }
+  renderTame();
+}
+function tameProgress(){
+  const t = B.mon && B.mon.tame; if (!t) return false;
+  t.left--;
+  if (t.left > 0) { renderTame(); return false; }
+  B.mon.tame = null; B.stun = true; renderTame();
+  $('#arena')?.insertAdjacentHTML('beforeend', '<div class="skillcall tamebreak">大技を止めた！</div>'); setTimeout(() => $('.skillcall.tamebreak')?.remove(), 1200);
+  tone([[523, .08], [659, .08], [784, .08], [1047, .25]], 'triangle', .06);
+  return true;
+}
+function renderTame(){
+  const ar = $('#arena'); if (!ar) return;
+  let el = $('#tame'); const t = B && B.mon && B.mon.tame;
+  if (!t) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'tame'; el.className = 'tame'; ar.appendChild(el); }
+  el.innerHTML = `<b>⚠ 力をためている</b><span>${Array.from({length: t.need}, (_, i) => `<i class="${i < t.need - t.left ? 'on' : ''}"></i>`).join('')}</span><small>あと${t.left}問 正解で止める！</small>`;
+}
+// (3) コンボ表示
+function comboPop(n, ougi){
+  const ar = $('#arena'); if (!ar) return;
+  $('.combo')?.remove();
+  const el = document.createElement('div'); el.className = 'combo' + (n >= 10 ? ' c10' : n >= 5 ? ' c5' : '');
+  el.innerHTML = `<b>${n}</b><span>コンボ!</span>`; ar.appendChild(el); setTimeout(() => el.remove(), 1100);
+  const f = 523 * Math.pow(2, Math.min(n, 14) / 12);
+  tone([[f, .06], [f * 1.5, .12]], 'triangle', .05);
+}
+// (4) とどめの一撃：最後の漢字を 一刀両断
+function finisher(text){
+  const ar = $('#arena'); if (!ar || !text) return;
+  const el = document.createElement('div'); el.className = 'finisher';
+  el.innerHTML = `<div class="fk top">${esc(text)}</div><div class="fk bot">${esc(text)}</div><div class="fline"></div>`;
+  ar.appendChild(el); setTimeout(() => el.remove(), 1400);
+  SE.crit(); setTimeout(() => SE.hit(), 380); anim(ar, 'shake-big', 550);
+}
+// (5) 仲間との 合体わざ（ゲージ100%で発動 → 手で書けたら 4ばいダメージ）
+const GATTAI = {
+  taka: {name: '鷹落とし', color: '#9ad0ff'}, kame: {name: '玄武・大山くずし', color: '#8affc0'}, tsuru: {name: '鶴翼の舞', color: '#ffd0f0'},
+  kitsune: {name: '狐火・百鬼返し', color: '#ffb060'}, tora: {name: '猛虎・二重斬り', color: '#ffd84d'}, ryu: {name: '双龍・天のぼり', color: '#80e0ff'},
+  kai: {name: '鬼斬り・双つ月', color: '#e0c0ff'},
+};
+function castGattai(){
+  if (!B || B.busy || (B.allyG || 0) < 100 || B.gattai || B.hint || B.sp) return;
+  const id = pick((S.allies || []).filter(x => GATTAI[x])); if (!id) return;
+  B.allyG = 0; B.gattai = {id};
+  const ar = $('#arena');
+  ar.insertAdjacentHTML('beforeend', `<div class="gcut" style="--gc:${GATTAI[id].color}"><img class="px" src="assets/ally_${id}.png" alt=""><div><small>${ALLIES[id].short}と 力を合わせる！</small><b>${GATTAI[id].name}</b><span>この漢字を 手で書いて 発動せよ！</span></div></div>`);
+  setTimeout(() => $('.gcut')?.remove(), 1800);
+  tone([[392, .1], [523, .1], [659, .1], [784, .3]], 'square', .05);
+  refreshItemBar();
+  B.busy = true;
+  setTimeout(() => { if (B) askNext(); }, 900);
+}
+function gattaiCutin(id){
+  const ar = $('#arena'); if (!ar) return;
+  ar.insertAdjacentHTML('beforeend', `<div class="gfire" style="--gc:${GATTAI[id].color}"><img class="px" src="assets/ally_${id}_atk.png" alt=""><b>${GATTAI[id].name}</b></div>`);
+  setTimeout(() => $('.gfire')?.remove(), 1300);
+  anim(ar, 'shake-big', 550);
+}
+// (8) ボスの 第二形態：HPが半分になると 怒って すがたが変わり、問題のしばりがつく
+function canAwaken(){
+  const m = B.mon;
+  return m && m.boss && !m.p2 && !m.kisho && !m.lastboss && !m.rival && !m.special && !B.sp && !B.hyaku && B.st && B.st.ch;
+}
+function bossAwaken(then){
+  const m = B.mon, rule = (B.st.ci + B.st.si) % 2 ? 'bushu' : 'hand';
+  m.p2 = rule; m.name = '怒りの' + m.name; m.atk = Math.round(m.atk * 1.3);
+  m.hp = Math.min(m.max, m.hp + Math.round(m.max * .1));
+  B.busy = true; BGM.stop();
+  const ar = $('#arena');
+  anim(ar, 'shake-big', 550); thunder && thunder();
+  $('#monArt').classList.add('awake');
+  document.querySelector('.mon .mname').textContent = 'ボス・' + m.name;
+  $('#monHp').style.width = m.hp / m.max * 100 + '%'; $('#monHpLbl').textContent = `HP ${m.hp}/${m.max}`;
+  ar.insertAdjacentHTML('beforeend', `<div class="kishocall awakecall"><b>怒</b><span>第二形態！ ${rule === 'hand' ? '手書き限定' : '部首限定'}</span></div>`);
+  setTimeout(() => $('.awakecall')?.remove(), 2200);
+  tone([[65, .4], [62, .4], [58, .6]], 'sawtooth', .08);
+  $('#msg').textContent = `${m.name}に すがたを変えた！ ここからは ${rule === 'hand' ? '手で書く問題だけ' : '部首の問題だけ'}！`;
+  setTimeout(() => { if (!B) return; BGM.play('waboss', [B.st.ci - 2, B.st.ci * 2 + 4]); then(); }, 2300);
+}
+
 // ===== オーバーレイ =====
 function overlay(html, after){
   closeOv();
@@ -3389,6 +3517,16 @@ function spawn(){
 }
 function nextItem(){
   if (B.sp) return spNext();
+  // 合体わざ・第二形態「手書き限定」：手で書ける漢字の かき問題
+  if (B.gattai || (B.mon && B.mon.p2 === 'hand')) {
+    const ok = a => RECOG.ready() && [...a.target].every(RECOG.has) && a.target.length <= (B.gattai ? 2 : 3);
+    const pool = B.items.filter(ok), it = pick(pool.length ? pool : B.items);
+    return {it, kind: 'kaki', bch: null};
+  }
+  if (B.mon && B.mon.p2 === 'bushu') {
+    const pool = B.items.filter(bushuChar);
+    if (pool.length) { const it = pick(pool); return {it, kind: 'bushu', bch: bushuChar(it)}; }
+  }
   if (!B.queue.length) { const pool = S.mode === 'bushu' ? B.items.filter(bushuChar) : B.items; B.queue = shuffle(pool.length ? pool : B.items); }
   const it = B.queue.pop();
   // まぜる：かき55%・よみ25%・部首20%
@@ -3409,7 +3547,7 @@ function renderBattle(){
   <div class="arena ${B.mon.boss ? 'bossfight' : ''} ${B.sp ? 'spfight' : ''}" id="arena" style="background:url(assets/${B.mon.bg || (B.mon.phase === 2 ? 'bgW27' : st.bg)}.jpg),linear-gradient(${st.sky[0]},${st.sky[1]})">
     <div class="mon ${B.mon.boss ? 'boss' : ''}" id="mon">
       <div class="mname ${B.mon.rival ? 'rivalname' : ''} ${B.mon.kisho || B.mon.lastboss ? 'kishoname' : ''}">${B.mon.kisho ? KISHO_BY_N[B.mon.kisho].num + 'ノ鬼将・' : B.mon.lastboss ? 'ラスボス・' : B.mon.rival ? (B.mon.phase === 2 ? 'ラスボス・' : 'ライバル・') : B.mon.boss ? 'ボス・' : ''}${B.mon.name}</div>
-      <div id="monArt" class="${B.mon.lucky ? 'lucky' : ''} ${B.mon.shiny ? 'shiny' : ''} ${B.mon.revival ? 'revival' : ''}"><img class="px idle-${B.mon.type}" src="assets/${B.mon.img || B.art + '_' + (B.mi + 1)}.png" alt="${B.mon.name}"></div>
+      <div id="monArt" class="${B.mon.p2 ? 'awake' : ''} ${B.mon.lucky ? 'lucky' : ''} ${B.mon.shiny ? 'shiny' : ''} ${B.mon.revival ? 'revival' : ''}"><img class="px idle-${B.mon.type}" src="assets/${B.mon.img || B.art + '_' + (B.mi + 1)}.png" alt="${B.mon.name}"></div>
       <div class="bar hp"><i id="monHp" style="width:${B.mon.hp / B.mon.max * 100}%;background:var(--red)"></i></div>
       <div class="hplabel" id="monHpLbl">${B.sp ? '封印' : 'HP'} ${B.mon.hp}/${B.mon.max}</div>
     </div>
@@ -3444,11 +3582,12 @@ function heroPose(p){ const im = $('#heroArt img'); if (!im) return; im.src = he
 function askNext(){
   B.busy = false;
   B.qStart = Date.now();
+  tameCheck();
   setTimeout(applyHint, 0);
   if (B.sp) setTimeout(() => B && B.sp && spTimerStart(), 0);
   B.q = nextItem();
   const {it, kind} = B.q;
-  const handMode = kind === 'kaki' && !B.hyaku && (S.kaki === 'hand' || (B.sp && B.sp.rule.hand));
+  const handMode = kind === 'kaki' && !B.hyaku && (S.kaki === 'hand' || (B.sp && B.sp.rule.hand) || !!B.gattai || (B.mon && B.mon.p2 === 'hand'));
   const nChoice = B.sp ? B.sp.rule.n : 4;
   const bch = B.q.bch;
   const sentence = kind === 'bushu'
@@ -3608,11 +3747,22 @@ function onCorrect(){
   const crit = !ult && hasSkill('tame') && B.streak >= 3 && B.streak % 3 === 0;
   const moon = B.hint;
   const charge = B.charge || 1, chargeHeal = B.chargeHeal; B.charge = moon ? charge : 1; B.chargeHeal = moon ? chargeHeal : false; B.hint = false;
+  if (!B.sp && (S.allies || []).length) B.allyG = Math.min(100, (B.allyG || 0) + 10 + 2 * S.allies.length);
   gainMp(MP_GAIN());
   if (moon) return moonGuard(true);
+  const gattai = B.gattai; B.gattai = null;
+  const stun = B.stun; B.stun = false;
+  const tameBreak = tameProgress();
   if (chargeHeal) { B.heroHp = Math.min(maxHpOf(S.lv), B.heroHp + Math.round(maxHpOf(S.lv) * .2)); updateHeroHp(); }
-  let base = atkOf(S.lv) * swAtk(B.q.kind) * charge * (B.power || 1) * (hasSkill('aura') ? 1.2 : 1) * (B.mon.boss && hasSkill('tenku') ? 1.5 : 1);
-  const hits = (ult ? [3.2] : crit ? (hasSkill('renzoku') ? [1.5, 1.5] : [1.8]) : [1]).map(m => Math.round(base * m * (0.9 + Math.random() * .2)));
+  const comboMul = 1 + Math.min(.5, Math.max(0, B.streak - 1) * .05);
+  let base = atkOf(S.lv) * swAtk(B.q.kind) * charge * comboMul * (stun ? 2 : 1) * (gattai ? 4 : 1) * (B.power || 1) * (hasSkill('aura') ? 1.2 : 1) * (B.mon.boss && hasSkill('tenku') ? 1.5 : 1);
+  // コンボ斬り：3れんぞく→二連斬り、5→三連斬り、10→奥義（ダメージの合計は同じ・コンボで少しずつ強くなる）
+  const nCombo = B.streak >= 10 ? 4 : B.streak >= 5 ? 3 : B.streak >= 3 ? 2 : 1;
+  const ougi = !ult && B.streak >= 10 && B.streak % 5 === 0;
+  const hits = (ult ? [3.2] : crit ? (hasSkill('renzoku') ? [1.5, 1.5] : [1.8]) : gattai ? [1] : Array(nCombo).fill(1 / nCombo)).map(m => Math.round(base * m * (0.9 + Math.random() * .2)));
+  if (B.streak >= 2) comboPop(B.streak, ougi);
+  if (ougi) { $('#arena').insertAdjacentHTML('beforeend', '<div class="skillcall ougi">奥義・漢字乱れ斬り！</div>'); setTimeout(() => $('.skillcall.ougi')?.remove(), 1300); }
+  if (gattai) gattaiCutin(gattai.id);
   const dmg = hits.reduce((a, b) => a + b, 0);
   const tier = heroTier(S.lv), slashCol = S.sword !== 'bokuto' ? SW().color : jobId() === 'hero' ? SLASH_COLOR[tier - 1] : JOB().color;
   if (ult || crit) { $('#arena').insertAdjacentHTML('beforeend', `<div class="skillcall">${ult ? 'ひっさつ・漢字斬り！' : hits.length > 1 ? 'れんぞくぎり！' : 'ためぎり！'}</div>`); setTimeout(() => $('.skillcall')?.remove(), 1200); }
@@ -3638,16 +3788,21 @@ function onCorrect(){
     B.mon.hp = Math.max(0, B.mon.hp - dmg);
     $('#monHp').style.width = B.mon.hp / B.mon.max * 100 + '%';
     $('#monHpLbl').textContent = `HP ${B.mon.hp}/${B.mon.max}`;
+    const finish = B.mon.hp <= 0;
+    if (finish) setTimeout(() => finisher(it.target), hits.length * 230);
+    const awaken = !finish && canAwaken() && B.mon.hp <= B.mon.max / 2;
     if (B.mon.hp > 0) allyAssist();
-    $('#msg').textContent = ult ? `ひっさつ・漢字斬り！ ${B.mon.name}に${dmg}のダメージ！` : crit ? `かいしんの一撃！ ${B.mon.name}に${dmg}のダメージ！` : `せいかい！ ${B.mon.name}に${dmg}のダメージ！`;
+    $('#msg').textContent = gattai ? `合体わざ「${GATTAI[gattai.id].name}」！ ${B.mon.name}に${dmg}の大ダメージ！` : ougi ? `奥義・漢字乱れ斬り！ ${B.mon.name}に${dmg}のダメージ！` : stun ? `ひるんだ すきを ついた！ ${B.mon.name}に${dmg}のダメージ！` : B.streak >= 3 ? `${B.streak}コンボ！ ${B.mon.name}に${dmg}のダメージ！` : ult ? `ひっさつ・漢字斬り！ ${B.mon.name}に${dmg}のダメージ！` : crit ? `かいしんの一撃！ ${B.mon.name}に${dmg}のダメージ！` : `せいかい！ ${B.mon.name}に${dmg}のダメージ！`;
     const gain = (Math.round(10 + B.idx * 2) + (crit ? 5 : 0)) * (B.mon.shiny ? 2 : 1);
     const ups = addExp(gain);
     save();
+    if (tameBreak) setTimeout(() => { if (B && $('#msg')) $('#msg').textContent = '大技を 止めた！ 鬼が ひるんでいる！ 次の一撃は 2ばい！'; }, 700);
     setTimeout(() => {
       if (B.mon.hp <= 0) return defeat(ups);
-      if (ups.length) return showLevelUp(ups, askNext);
-      askNext();
-    }, (S.allies || []).length ? 1200 : 850);
+      const next = () => ups.length ? showLevelUp(ups, askNext) : askNext();
+      if (awaken) return bossAwaken(next);
+      next();
+    }, ((S.allies || []).length ? 1200 : 850) + (finish ? 1000 : 0) + (gattai ? 600 : 0));
   }, 180);
 }
 function onWrong(self){
@@ -3661,6 +3816,9 @@ function onWrong(self){
   const moon = B.hint;
   B.hint = false;
   if (moon) return moonGuard(false);
+  if (B.gattai) { B.gattai = null; toast('合体わざは 失敗… 力が 散ってしまった'); }
+  const tameHit = !!B.mon.tame; B.mon.tame = null; renderTame();
+  if (tameHit) { $('#arena').insertAdjacentHTML('beforeend', `<div class="skillcall tamehit">大技！</div>`); setTimeout(() => $('.skillcall.tamehit')?.remove(), 1100); }
   const boss = B.mon.boss, guarded = B.guard > 0;
   if (guarded) { B.guard--; refreshItemBar(); }
   if (B.sp) { B.queue.splice(Math.floor(Math.random() * (B.queue.length + 1)), 0, B.sp.seals.find(x => x.key === B.q.seal)); if (!guarded) spHeal(); }
@@ -3670,7 +3828,7 @@ function onWrong(self){
     SE.ouch();
     anim($('#heroArt'), 'h-hurt', 500); heroPose('dmg'); setTimeout(() => heroPose(''), 650);
     if (boss) { anim($('#arena'), 'shake-big', 550); $('#arena').insertAdjacentHTML('beforeend', '<div class="redflash"></div>'); setTimeout(() => $('.redflash')?.remove(), 500); }
-    const dmg = guarded ? 0 : Math.round(B.mon.atk * (0.85 + Math.random() * .3) * (hasSkill('tate') ? .7 : 1) * (B.shield ? .5 : 1) * swDef());
+    const dmg = guarded ? 0 : Math.round(B.mon.atk * (0.85 + Math.random() * .3) * (hasSkill('tate') ? .7 : 1) * (B.shield ? .5 : 1) * swDef() * (tameHit ? 2.5 : 1));
     B.dmgTaken = (B.dmgTaken || 0) + dmg;
     if (!guarded) B.shield = false;
     if (guarded) fx('clone');
