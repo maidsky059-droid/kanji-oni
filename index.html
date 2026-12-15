@@ -349,6 +349,14 @@ img.px{image-rendering:pixelated}
 #monArt.awake img{filter:hue-rotate(-30deg) saturate(1.8) brightness(.95) drop-shadow(0 0 10px #ff2040) drop-shadow(0 0 22px #ff0000)!important}
 #monArt.awake::before{content:"怒";position:absolute;left:4%;top:2%;font-family:var(--brush);font-size:30px;color:#ff4050;text-shadow:2px 2px 0 #000;animation:pulse .7s infinite}
 .awakecall b{color:#ff4050!important}
+.alv{font-weight:normal;color:var(--gold);font-size:12px}
+.member[data-ally]{cursor:pointer}
+.bar.exp.mini{height:5px;width:90%;margin:2px auto}
+.movelist{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left}
+.movelist div{display:grid;grid-template-columns:3.2em 7.5em 1fr;gap:6px;align-items:center;background:#1a0f16;border:1px solid #5a3044;border-radius:6px;padding:4px 8px;opacity:.55;font-size:13px}
+.movelist div.on{opacity:1;border-color:#8a6a40}
+.movelist b{color:var(--gold);font-weight:normal}
+.movelist small{color:var(--muted);font-size:11px}
 .daily .dq{display:flex;flex-direction:column;gap:8px}
 .quest{background:#0f1430;border:2px solid #5a3044;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .quest.done{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.25)}
@@ -1391,7 +1399,7 @@ CHAPTERS.forEach((ch, ci) => {
 
 // ===== セーブ =====
 const DEF = {lv:1, exp:0, cleared:{}, beaten:{}, weak:{}, mode:'mix', kaki:'hand', sound:true, bgm:true, total:0,
-  login:{last:'', streak:0, days:0}, daily:null, items:{potion:0, seed:0}, stamps:{}, rival:{}, allies:[], kisho:{}, mastery:{}, missed:{}, kishoRe:{}, log:{}, goal:20, dex:{}, dexRw:0, stars:{}, tama:0, swords:{bokuto:0}, sword:'bokuto', hyaku:{best:0}, revDone:'', ending:false, special:{lv:1, best:0, met:false}, job:'hero', jobsUsed:{hero:true}};
+  login:{last:'', streak:0, days:0}, daily:null, items:{potion:0, seed:0}, stamps:{}, rival:{}, allies:[], kisho:{}, mastery:{}, allyLv:{}, missed:{}, kishoRe:{}, log:{}, goal:20, dex:{}, dexRw:0, stars:{}, tama:0, swords:{bokuto:0}, sword:'bokuto', hyaku:{best:0}, revDone:'', ending:false, special:{lv:1, best:0, met:false}, job:'hero', jobsUsed:{hero:true}};
 let S = JSON.parse(JSON.stringify(DEF));
 // デバッグモード中は 本当の記録とは別の場所に保存する（子どもの記録をこわさない）
 const DBG_ON = (() => { try { return localStorage.getItem('kanjioni6_dbgOn') === '1'; } catch (e) { return false; } })();
@@ -2126,6 +2134,7 @@ function renderMap(){
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { S.mode = b.dataset.v; save(); renderMap(); });
   document.querySelectorAll('#kakiSeg button').forEach(b => b.onclick = () => { S.kaki = b.dataset.v; save(); renderMap(); });
   $('#title').onclick = dbgTap;
+  document.querySelectorAll('[data-ally]').forEach(m => m.onclick = () => { SE.tap(); showAlly(m.dataset.ally); });
   const kb = $('#kreBtn'); if (kb) kb.onclick = e => { e.stopPropagation(); SE.tap(); startKisho(); };
   if (DBG_ON) $('#dbgOpen').onclick = showDebug;
   document.querySelectorAll('.stage[data-s]').forEach(b => b.onclick = () => { SE.tap(); b.dataset.s === 'sp' ? startSpecial() : startStage(b.dataset.s); });
@@ -2850,31 +2859,45 @@ function allyJoin(id, then){
 }
 // 仲間の援護（正解したあと。1回に2人まで）
 function allyAssist(){
-  const list = shuffle((S.allies || []).filter(id => ALLIES[id])).filter(() => Math.random() < .3).slice(0, 2);
+  const list = shuffle((S.allies || []).filter(id => ALLIES[id])).filter(id => Math.random() < .3 + (allyLvOf(id) - 1) * .02).slice(0, 2);
   list.forEach((id, i) => setTimeout(() => {
-    if (!B || !B.mon || B.mon.hp <= 0 && ALLIES[id].dmg) return;
-    const al = ALLIES[id], el = document.querySelector(`.ally[data-a="${id}"]`);
+    if (!B || !B.mon || !$('#arena')) return;
+    const moves = allyMovesNow(id);
+    // 新しいわざほど 出やすい
+    const mv = Math.random() < .55 ? moves[moves.length - 1] : pick(moves);
+    const e = mv[2], al = ALLIES[id], lvMul = 1 + (allyLvOf(id) - 1) * .08;
+    if (e.dmg && B.mon.hp <= 0) return;
+    const el = document.querySelector(`.ally[data-a="${id}"]`);
     if (el) { el.src = `assets/ally_${id}_atk.png`; anim(el, 'ally-go', 600); setTimeout(() => { el.src = `assets/ally_${id}.png`; }, 600); }
-    let msg = '';
-    if (al.dmg) {
-      const d = Math.round(atkOf(S.lv) * al.dmg * (B.mon.boss && al.bossX ? al.bossX : 1) * (0.9 + Math.random() * .2));
-      B.mon.hp = Math.max(0, B.mon.hp - d); anim($('#monArt'), 'm-hurt', 450); floatText(d, '', '66%', '42%'); SE.hit();
+    const out = [];
+    if (e.dmg) {
+      let total = 0;
+      for (let k = 0; k < (e.hits || 1); k++) {
+        const d = Math.round(atkOf(S.lv) * e.dmg * lvMul * (B.mon.boss && e.bossX ? e.bossX : 1) * (0.9 + Math.random() * .2));
+        total += d; setTimeout(() => { floatText(d, '', (64 + k * 6) + '%', (42 - k * 8) + '%'); SE.hit(); anim($('#monArt'), 'm-hurt', 450); }, k * 200);
+      }
+      B.mon.hp = Math.max(0, B.mon.hp - total);
       $('#monHp').style.width = B.mon.hp / B.mon.max * 100 + '%'; $('#monHpLbl').textContent = `HP ${B.mon.hp}/${B.mon.max}`;
-      msg = `${al.short}の援護！ ${d}のダメージ！`;
+      out.push(`${total}のダメージ`);
     }
-    if (al.heal) { const h = Math.round(maxHpOf(S.lv) * al.heal); B.heroHp = Math.min(maxHpOf(S.lv), B.heroHp + h); updateHeroHp(); fx('heal'); msg = `${al.short}の援護！ HPが${h}回復した！`; }
-    if (al.mp) { gainMp(al.mp); msg = `${al.short}の援護！ MPが${al.mp}回復した！`; }
-    if (al.shield) { B.shield = true; msg = `${al.short}の援護！ 大盾で 次のダメージを半分にする！`; }
-    toast(msg);
-  }, 380 + i * 320));
+    if (e.heal) { const h = Math.round(maxHpOf(S.lv) * e.heal); B.heroHp = Math.min(maxHpOf(S.lv), B.heroHp + h); updateHeroHp(); fx('heal'); out.push(e.heal >= 1 ? 'HPぜんかい' : `HP${h}回復`); }
+    if (e.mp) { gainMp(e.mp >= 99 ? 999 : e.mp); out.push(e.mp >= 99 ? 'MPぜんかい' : `MP${e.mp}回復`); }
+    if (e.shield) { B.shield = true; out.push('次のダメージ半分'); }
+    if (e.guard) { B.guard = (B.guard || 0) + e.guard; refreshItemBar(); out.push('次のダメージ0'); }
+    if (e.stun) { B.stun = true; refreshItemBar(); out.push('鬼がひるんだ'); }
+    if (e.tame && B.mon.tame) { B.mon.tame = null; renderTame(); out.push('大技を止めた'); }
+    allyGainExp(id, 4);
+    toast(`${al.short}の「${mv[1]}」！ ${out.join('・')}`);
+  }, 380 + i * 420));
 }
 
 function corpsPanel(){
   return `<section class="panel corps">
     <h2>鬼斬り隊　<small>仲間 ${(S.allies || []).length}/7</small></h2>
     <div class="corpsrow">${ALLY_ORDER.map(id => { const on = hasAlly(id), k = KISHO.find(x => x.ally === id);
-      return `<div class="member ${on ? 'on' : ''}"><img class="px" src="assets/ally_${id}.png" alt=""><span>${on ? ALLIES[id].short : '？？？'}</span>
-        <small>${on ? ALLIES[id].desc : k ? `${k.num}ノ鬼将を たおすと 仲間に` : '終章で 仲間に'}</small></div>`; }).join('')}</div>
+      const a = (S.allyLv || {})[id] || {lv: 1, exp: 0};
+      return `<div class="member ${on ? 'on' : ''}" ${on ? `data-ally="${id}" role="button" tabindex="0"` : ''}><img class="px" src="assets/ally_${id}.png" alt=""><span>${on ? `${ALLIES[id].short} <b class="alv">Lv${a.lv}</b>` : '？？？'}</span>
+        ${on ? `<div class="bar exp mini"><i style="width:${a.lv >= ALLY_MAX ? 100 : a.exp / allyNeed(a.lv) * 100}%"></i></div><small>わざ ${allyMovesNow(id).length}/4・タップで見る</small>` : `<small>${k ? `${k.num}ノ鬼将を たおすと 仲間に` : '終章で 仲間に'}</small>`}</div>`; }).join('')}</div>
     <h2>六鬼将　<small>たおした ${KISHO.filter(k => (S.kisho || {})[k.n]).length}/6</small></h2>
     <div class="kisholist">${KISHO.map(k => { const won = (S.kisho || {})[k.n];
       return `<div class="kisho ${won ? 'won' : ''}"><b>${k.num}</b><img class="px" src="assets/kisho${k.n}.png" alt=""><span>${won ? k.name : '？？？'}</span></div>`; }).join('')}</div>
@@ -3268,7 +3291,7 @@ function dbgTap(){
 function dbgUnlockAll(){
   STAGE_LIST.forEach(st => { S.cleared[st.id] = Math.max(1, S.cleared[st.id] || 0); S.stars[st.id] = 3; S.rival[st.id] = true; });
   S.cleared.final = S.cleared.final || 1; S.cleared.final2 = S.cleared.final2 || 1; S.ending = true;
-  S.allies = ALLY_ORDER.slice();
+  S.allies = ALLY_ORDER.slice(); S.allyLv = Object.fromEntries(ALLY_ORDER.map(id => [id, {lv: ALLY_MAX, exp: 0}]));
   S.lv = Math.max(S.lv, 30); S.exp = 0;
   S.items = {potion: 99, seed: 99};
   S.tama = 9999; SWORDS.forEach(w => S.swords[w.id] = 3);
@@ -3472,6 +3495,57 @@ function bossAwaken(then){
   tone([[65, .4], [62, .4], [58, .6]], 'sawtooth', .08);
   $('#msg').textContent = `${m.name}に すがたを変えた！ ここからは ${rule === 'hand' ? '手で書く問題だけ' : '部首の問題だけ'}！`;
   setTimeout(() => { if (!B) return; BGM.play('waboss', [B.st.ci - 2, B.st.ci * 2 + 4]); then(); }, 2300);
+}
+
+// ===== 仲間のレベルとわざ =====
+// 正解するたびに 仲間全員に けいけんち。援護・合体わざで 多めにもらえる。Lv3・6・10で 新しいわざ
+const ALLY_MAX = 10;
+const allyNeed = lv => 20 + lv * 15;
+const allyLvOf = id => ((S.allyLv || {})[id] || {lv: 1}).lv;
+// e: dmg=こうげき力の倍率, hits=回数, heal=HP回復割合, mp, shield, guard=次のダメージ0, stun=ひるませる(次2ばい), tame=ため攻撃を止める, bossX
+const ALLY_MOVES = {
+  taka:    [[1, '弓の追い打ち', {dmg: .6}], [3, '二連矢', {dmg: .6, hits: 2}], [6, '鷹の目', {dmg: .7, tame: true}], [10, '天かける矢', {dmg: 2}]],
+  kame:    [[1, '大盾', {shield: true}], [3, '甲羅がえし', {shield: true, dmg: .5}], [6, '不動の構え', {guard: 1}], [10, '玄武結界', {heal: .2, shield: true, guard: 1}]],
+  tsuru:   [[1, 'いやしの羽', {heal: .15}], [3, '白羽の手当て', {heal: .25}], [6, '鶴の舞', {heal: .25, mp: 5}], [10, '千羽鶴', {heal: 1}]],
+  kitsune: [[1, '幻術', {mp: 5}], [3, '狐火', {dmg: .7, mp: 3}], [6, '化かし', {stun: true}], [10, '九尾のまぼろし', {mp: 99, stun: true}]],
+  tora:    [[1, '大太刀', {dmg: .9}], [3, '虎の咆哮', {dmg: .5, tame: true}], [6, '猛虎連斬', {dmg: .9, hits: 2}], [10, '白虎一閃', {dmg: 2.5}]],
+  ryu:     [[1, '二刀の追い打ち', {dmg: .8, bossX: 1.5}], [3, '龍のうろこ', {shield: true, dmg: .5}], [6, '昇り龍', {dmg: 1.5, bossX: 1.5}], [10, '双龍天のぼり', {dmg: 2.5, heal: .1}]],
+  kai:     [[1, '二の太刀', {dmg: 1.1}], [3, '月影', {guard: 1}], [6, '二の太刀・改', {dmg: 1.1, hits: 2}], [10, '鬼斬り・真', {dmg: 3}]],
+};
+const allyMovesNow = id => (ALLY_MOVES[id] || []).filter(m => allyLvOf(id) >= m[0]);
+function allyGainExp(id, n){
+  S.allyLv = S.allyLv || {};
+  const a = S.allyLv[id] = S.allyLv[id] || {lv: 1, exp: 0};
+  if (a.lv >= ALLY_MAX) return;
+  a.exp += n;
+  while (a.lv < ALLY_MAX && a.exp >= allyNeed(a.lv)) {
+    a.exp -= allyNeed(a.lv); a.lv++;
+    const mv = (ALLY_MOVES[id] || []).find(m => m[0] === a.lv);
+    setTimeout(() => toast(`${ALLIES[id].short}が Lv${a.lv} になった！${mv ? ` 新しいわざ「${mv[1]}」を おぼえた！` : ''}`), 600);
+    if (mv) tone([[659, .08], [880, .08], [1175, .25]], 'triangle', .05);
+  }
+  if (a.lv >= ALLY_MAX) a.exp = 0;
+}
+function allyExpAll(n){ (S.allies || []).forEach(id => ALLIES[id] && allyGainExp(id, n)); }
+function showAlly(id){
+  const al = ALLIES[id], a = (S.allyLv || {})[id] || {lv: 1, exp: 0}, lv = a.lv;
+  overlay(`<img class="px" src="assets/ally_${id}.png" alt="" style="height:140px"><h3>${al.name}　Lv${lv}</h3>
+    ${lv < ALLY_MAX ? `<div class="bar exp" style="width:80%"><i style="width:${a.exp / allyNeed(lv) * 100}%"></i></div><p class="small-num">次のレベルまで ${allyNeed(lv) - a.exp}</p>` : '<p style="color:var(--gold)">レベル最大！</p>'}
+    <div class="movelist">${ALLY_MOVES[id].map(m => `<div class="${lv >= m[0] ? 'on' : ''}"><b>Lv${m[0]}</b><span>${lv >= m[0] ? m[1] : '？？？'}</span><small>${lv >= m[0] ? moveDesc(m[2]) : `Lv${m[0]}で おぼえる`}</small></div>`).join('')}
+      <div class="on"><b>合体</b><span>${GATTAI[id].name}</span><small>ダメージ ${(4 + (lv - 1) * .2).toFixed(1)}ばい（レベルで強くなる）</small></div></div>
+    <p class="small-num">正解するたびに 仲間も けいけんちをもらう。援護や 合体わざで 多めにもらえる。</p>
+    <button class="btn gold" data-close>とじる</button>`, () => { $('[data-close]').onclick = closeOv; });
+}
+function moveDesc(e){
+  const t = [];
+  if (e.dmg) t.push(`こうげき力の${e.dmg}ばい${e.hits ? `×${e.hits}回` : ''}${e.bossX ? '（ボスに1.5ばい）' : ''}`);
+  if (e.heal) t.push(e.heal >= 1 ? 'HPぜんかい' : `HP${Math.round(e.heal * 100)}%回復`);
+  if (e.mp) t.push(e.mp >= 99 ? 'MPぜんかい' : `MP${e.mp}回復`);
+  if (e.shield) t.push('次のダメージ半分');
+  if (e.guard) t.push('次のダメージ0');
+  if (e.stun) t.push('鬼をひるませる（次の一撃2ばい）');
+  if (e.tame) t.push('ボスのため攻撃を止める');
+  return t.join('・');
 }
 
 // ===== オーバーレイ =====
@@ -3748,6 +3822,7 @@ function onCorrect(){
   const moon = B.hint;
   const charge = B.charge || 1, chargeHeal = B.chargeHeal; B.charge = moon ? charge : 1; B.chargeHeal = moon ? chargeHeal : false; B.hint = false;
   if (!B.sp && (S.allies || []).length) B.allyG = Math.min(100, (B.allyG || 0) + 10 + 2 * S.allies.length);
+  allyExpAll(B.mon && B.mon.boss ? 3 : 2);
   gainMp(MP_GAIN());
   if (moon) return moonGuard(true);
   const gattai = B.gattai; B.gattai = null;
@@ -3755,14 +3830,14 @@ function onCorrect(){
   const tameBreak = tameProgress();
   if (chargeHeal) { B.heroHp = Math.min(maxHpOf(S.lv), B.heroHp + Math.round(maxHpOf(S.lv) * .2)); updateHeroHp(); }
   const comboMul = 1 + Math.min(.5, Math.max(0, B.streak - 1) * .05);
-  let base = atkOf(S.lv) * swAtk(B.q.kind) * charge * comboMul * (stun ? 2 : 1) * (gattai ? 4 : 1) * (B.power || 1) * (hasSkill('aura') ? 1.2 : 1) * (B.mon.boss && hasSkill('tenku') ? 1.5 : 1);
+  let base = atkOf(S.lv) * swAtk(B.q.kind) * charge * comboMul * (stun ? 2 : 1) * (gattai ? 4 + (allyLvOf(gattai.id) - 1) * .2 : 1) * (B.power || 1) * (hasSkill('aura') ? 1.2 : 1) * (B.mon.boss && hasSkill('tenku') ? 1.5 : 1);
   // コンボ斬り：3れんぞく→二連斬り、5→三連斬り、10→奥義（ダメージの合計は同じ・コンボで少しずつ強くなる）
   const nCombo = B.streak >= 10 ? 4 : B.streak >= 5 ? 3 : B.streak >= 3 ? 2 : 1;
   const ougi = !ult && B.streak >= 10 && B.streak % 5 === 0;
   const hits = (ult ? [3.2] : crit ? (hasSkill('renzoku') ? [1.5, 1.5] : [1.8]) : gattai ? [1] : Array(nCombo).fill(1 / nCombo)).map(m => Math.round(base * m * (0.9 + Math.random() * .2)));
   if (B.streak >= 2) comboPop(B.streak, ougi);
   if (ougi) { $('#arena').insertAdjacentHTML('beforeend', '<div class="skillcall ougi">奥義・漢字乱れ斬り！</div>'); setTimeout(() => $('.skillcall.ougi')?.remove(), 1300); }
-  if (gattai) gattaiCutin(gattai.id);
+  if (gattai) { gattaiCutin(gattai.id); allyGainExp(gattai.id, 15); }
   const dmg = hits.reduce((a, b) => a + b, 0);
   const tier = heroTier(S.lv), slashCol = S.sword !== 'bokuto' ? SW().color : jobId() === 'hero' ? SLASH_COLOR[tier - 1] : JOB().color;
   if (ult || crit) { $('#arena').insertAdjacentHTML('beforeend', `<div class="skillcall">${ult ? 'ひっさつ・漢字斬り！' : hits.length > 1 ? 'れんぞくぎり！' : 'ためぎり！'}</div>`); setTimeout(() => $('.skillcall')?.remove(), 1200); }
