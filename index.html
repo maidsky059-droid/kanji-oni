@@ -337,6 +337,37 @@ img.px{image-rendering:pixelated}
 .gattaibtn i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3a6aff,#9a6aff);opacity:.45}
 .gattaibtn span{position:relative}
 .gattaibtn.ready{border-color:var(--gold);animation:pulse .8s infinite}
+/* 漢字検定道場 */
+.djin{width:100%}.djin img{width:64px;height:72px}
+.djbelt{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--text);white-space:nowrap}.djbelt i{width:26px;height:9px;background:var(--b);border:1px solid #fff9;border-radius:2px}
+.djscene{position:relative;height:clamp(170px,30vw,220px);border:3px solid #000;border-radius:8px;overflow:hidden;background:url(assets/bgDojo.jpg) center 70%/cover}
+.djm{position:absolute;right:3%;bottom:6px;height:84%;filter:drop-shadow(0 4px 4px #0008)}
+.djscene.low{height:150px}.djhero{position:absolute;left:4%;bottom:4px}.djhero #heroArt{position:static}.djhero img{height:96px;width:auto;display:block}.djscene.low .djsay{left:calc(4% + 110px);max-width:46%}
+.djsay{position:absolute;left:4%;top:10px;max-width:56%;background:#fffaf0;color:var(--ink);border:2px solid #22202a;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.5}
+.djgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.djsec{display:flex;flex-direction:column;gap:2px;text-align:left;background:#0f1430;border:2px solid #5a3044;border-radius:8px;padding:9px 11px}.djsec b{font-weight:400;font-size:15px}.djsec span{font-size:12px;color:var(--muted)}.djsec em{font-style:normal;font-size:13px;color:var(--exp)}.djsec.ok{border-color:var(--gold)}.djsec.ok em{color:var(--gold)}
+.djrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn:disabled{opacity:.5}
+.djhist{display:flex;gap:14px;align-items:flex-end}.djhist div{display:flex;flex-direction:column;align-items:center;font-size:12px}.djhist i{width:26px;background:var(--exp);border-radius:3px 3px 0 0}.djhist i.ok{background:var(--gold)}.djhist b{font-weight:400}
+.djt{color:var(--red);font-weight:700;border-bottom:3px solid var(--red)}.djbox{display:inline-block;width:1.2em;height:1.2em;border:3px solid var(--red);vertical-align:-.2em;background:#fff}
+.djsheet{background-image:none!important}.sheet.djsheet .btn.gold{color:var(--ink)}.djyoji{font-size:clamp(30px,8vw,46px)!important;text-align:center;letter-spacing:.08em}
+.djbig{font-family:var(--kyokasho);font-weight:600;font-size:clamp(56px,14vw,84px);line-height:1.2;text-align:center}
+.djsub{text-align:center;font-size:18px;font-weight:700}.djinst,.djlabel{font-size:14px;color:#6b4a3a}
+.djhint{border:2px solid var(--ink);border-radius:6px;padding:8px 12px;font-size:18px;text-align:center;background:#fffaf0}
+.djsvg{width:clamp(150px,36vw,200px);background:#fff;border:2px solid var(--ink)}.djsvg polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.djans{min-height:52px;border:3px solid var(--ink);border-radius:8px;background:#fff;font-size:28px;font-family:var(--kyokasho);font-weight:600;display:flex;align-items:center;justify-content:center;letter-spacing:.1em}
+.djkana{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;direction:rtl}.djkana button,.djnum button{direction:ltr;color:var(--ink);background:#fffaf0;border:2px solid var(--ink);border-radius:6px;font-size:clamp(17px,4.4vw,22px);padding:8px 0;min-width:0}
+.djkana button:active,.djnum button:active{background:var(--gold)}.djnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px}
+.djopts{display:grid;gap:8px;grid-template-columns:1fr 1fr}.djopts.sym{grid-template-columns:repeat(4,1fr)}.djopts.txt .choice,.djopts.txt2 .choice{font-family:var(--pixel);font-weight:400;font-size:16px}.djopts.txt2{grid-template-columns:1fr}.djopts.txt2 .choice{text-align:left;padding:11px 14px}
+.choice.sel{background:#ffe9a8;border-color:#b5791a}.choice.sel.ok{background:#c9f2d3;border-color:#1f7a3a}.choice.sel.ng{background:#f8c9c9;border-color:#b3322f}
+.djex{font-size:16px;line-height:1.6;text-align:center}
+.djprog{height:6px;background:#0b0f22;border-radius:3px;overflow:hidden}.djprog i{display:block;height:100%;background:var(--gold)}.djtime{font-size:20px;color:var(--gold);font-weight:400;font-variant-numeric:tabular-nums}.djtime.hurry{color:#ff6a6a}
+.djnav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.djlist{width:100%;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.djlist>div{display:grid;grid-template-columns:84px 1fr;text-align:left;font-size:13px;align-items:center}.djlist p{display:flex;flex-wrap:wrap;gap:4px}.djlist button{width:32px;height:32px;font-size:13px;background:#0f1430;border:2px solid #5a3044;border-radius:5px;padding:0}.djlist button.on{background:#2c6a45;border-color:#5bd17a}.djlist button.now{outline:2px solid var(--gold)}
+.djres{align-items:center;text-align:center}.djscore b{font-size:56px;font-weight:400;color:var(--exp)}.djres.pass .djscore b{color:var(--gold)}.djstamp{font-size:18px}.djres.pass .djstamp{border:3px solid var(--red);color:#ff8a8a;padding:4px 14px;border-radius:6px;transform:rotate(-3deg)}
+.djbars{width:100%;display:flex;flex-direction:column;gap:5px}.djbars div{display:grid;grid-template-columns:88px 1fr 48px;gap:8px;align-items:center;font-size:13px;text-align:left}.djbars p{margin:0;height:12px;background:#0b0f22;border-radius:3px;overflow:hidden}.djbars i{display:block;height:100%;background:var(--exp)}.djbars i.ok{background:var(--gold)}.djbars i.ng{background:var(--red)}.djbars em{font-style:normal;text-align:right}
+.djreview{display:flex;flex-direction:column;gap:8px}.djreview h4{margin:8px 0 0;color:var(--gold);font-weight:400}.djreview>div{display:grid;grid-template-columns:26px 1fr;gap:6px;border-bottom:1px dashed #5a3044;padding-bottom:6px;line-height:1.6}.djreview .ok>b{color:var(--hp)}.djreview .ng>b{color:#ff6a6a}.djreview small{color:var(--muted);display:block}.djreview strong{color:var(--gold)}.djreview .my{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.djreview .djt{color:#ff8a8a}.none{color:var(--muted)}
+.djink{width:38px;height:38px;background:#fff;border-radius:3px}.djink polyline{fill:none;stroke:#22202a;stroke-width:.045;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:480px){.djscene.low{height:130px}.djhero img{height:70px}.djscene.low .djsay{left:84px;max-width:44%}.djkana{gap:3px}.djopts.txt{grid-template-columns:1fr}.djsay{font-size:13px}.djbars div{grid-template-columns:76px 1fr 44px}}
 /* 必殺技カットイン */
 .hcut{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden;animation:hcutOut 1.15s forwards}
 .hcut .dim{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,.92))}
@@ -554,6 +585,8 @@ img{-webkit-user-drag:none}
 
 <div class="wrap" id="app"></div>
 
+<script src="dojo-data.js?v=1"></script>
+<script src="dojo.js?v=2"></script>
 <script>
 // ===== 問題データ（テキスト「東6・II」より）=====
 // {漢字|よみ} が出題する部分
@@ -1324,6 +1357,7 @@ const BUSHU = {
  晩:['日','ひへん'], 否:['口','くち'], 閉:['門','もんがまえ'], 片:['片','かた'], 補:['衤','ころもへん'], 暮:['日','ひ'], 亡:['亠','なべぶた'],
  枚:['木','きへん'], 幕:['巾','はば'], 盟:['皿','さら'], 訳:['言','ごんべん'], 郵:['阝','おおざと'], 幼:['幺','いとがしら'], 欲:['欠','あくび'],
  卵:['卩','ふしづくり'], 朗:['月','つき'], 恩:['心','こころ'], 刻:['刂','りっとう'], 姿:['女','おんな'], 並:['一','いち'],
+ 尊:['寸','すん'], 巻:['己','おのれ'], 干:['干','かん'], 推:['扌','てへん'], 樹:['木','きへん'], 蔵:['艹','くさかんむり'], 覧:['見','みる'], 討:['言','ごんべん'], 警:['言','げん'], 降:['阝','こざとへん'], 難:['隹','ふるとり'],
 };
 const BUSHU_NAMES = [...new Set(Object.values(BUSHU).map(x => x[1]))];
 // その問題の中で 部首をきける漢字（6年の新しい漢字を優先）
@@ -1993,7 +2027,7 @@ const RECOG = (() => {
     _tpl: () => TPL,
   };
 })();
-fetch('strokes.json?v=968').then(r => r.json()).then(d => { window.STROKES = d; RECOG.load(d); }).catch(() => {});
+fetch('strokes.json?v=1163').then(r => r.json()).then(d => { window.STROKES = d; RECOG.load(d); }).catch(() => {});
 // 書き順データの出典: KanjiVG (Ulrich Apel, CC BY-SA 3.0) https://kanjivg.tagaini.net/
 
 // ===== ユーティリティ =====
@@ -2076,6 +2110,7 @@ function renderMap(){
       <div class="shrow">${gs.map(g => `<div class="shg"><div class="shimgs">${g.mons.slice(0, 3).map((m, i) => `<img class="px ${(S.dex || {})['n_' + g.id + '_' + (i + 1)] ? '' : 'unk'}" src="assets/n_${g.id}_${i + 1}.png" alt="">`).join('')}</div><span>${g.title}</span></div>`).join('')}</div></section>`; })()}
   ${suzunePanel()}
   ${trainPanel()}
+  ${DJ.panel()}
   ${corpsPanel()}
   ${dailyPanel()}
   ${jobPanel()}
@@ -2245,7 +2280,7 @@ function studyStreak(){
 // ログインボーナス（その日はじめてマップを開いたとき）
 function checkLogin(){
   const d = today();
-  if (S.login.last === d || $('#ov') || B) return;   // バトル中は出さない
+  if (S.login.last === d || $('#ov') || B || !$('#title')) return;   // バトル中は出さない
   const diff = S.login.last ? dayDiff(S.login.last, d) : 99;
   const streak = diff === 1 ? S.login.streak + 1 : 1;
   const idx = (streak - 1) % 7, r = LOGIN_REWARDS[idx];
@@ -3190,6 +3225,7 @@ function bindTrain(){
   $('#dexBtn').onclick = () => { SE.tap(); showDex(); };
   $('#smithBtn').onclick = () => { SE.tap(); showSmith(); };
   $('#hyakuBtn').onclick = () => { SE.tap(); startHyaku(); };
+  DJ.bind();
 }
 
 // ===== 記録係のお姉さん・スズネ（毎日の修行の記録）=====
