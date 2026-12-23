@@ -337,6 +337,30 @@ img.px{image-rendering:pixelated}
 .gattaibtn i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3a6aff,#9a6aff);opacity:.45}
 .gattaibtn span{position:relative}
 .gattaibtn.ready{border-color:var(--gold);animation:pulse .8s infinite}
+/* 合体わざカットイン */
+.gx{position:fixed;inset:0;z-index:30;overflow:hidden;background:rgba(0,0,0,.86);animation:gxOut 2.7s both}
+.gx1{position:absolute;inset:0;animation:gx1Out .75s both}
+.gxh,.gxa{position:absolute;left:-10%;right:-10%;height:26vh;max-height:240px;overflow:hidden;border-block:4px solid #fff;transform:rotate(-7deg)}
+.gxh{bottom:51%;background:linear-gradient(90deg,#0a2a66,#3f8cff 60%,#0a2a66);animation:gxL .3s cubic-bezier(.2,1.3,.4,1) both}
+.gxa{top:51%;background:linear-gradient(90deg,#111,var(--gc) 45%,#111);animation:gxR .3s .1s cubic-bezier(.2,1.3,.4,1) both}
+.gxh::before,.gxa::before{content:"";position:absolute;inset:0 -60px;background:repeating-linear-gradient(0deg,transparent 0 12px,#fff5 12px 14px,transparent 14px 30px);animation:hcLines .2s linear infinite}
+.gxh img,.gxa img{position:absolute;height:165%;top:-12%;filter:drop-shadow(0 0 10px #000a)}.gxh img{left:18%}.gxa img{right:18%}
+.gx1 b{position:absolute;bottom:8%;font-family:var(--brush);font-weight:400;font-size:clamp(28px,7vw,60px);color:#fff;text-shadow:3px 3px 0 #000}.gxh b{right:20%}.gxa b{left:20%}
+.gx2{position:absolute;left:0;right:0;top:50%;height:min(100vh,max(56.25vw,46vh));transform:translateY(-50%);opacity:0;animation:gx2In 2.05s .65s both;overflow:hidden;border-block:4px solid #fff;box-shadow:0 0 60px var(--gc)}
+.gxart{position:absolute;inset:0;animation:gxZoom 2.05s .65s cubic-bezier(.1,.8,.3,1) both}.gxart img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:32% 30%;display:block}
+.gxline{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 45% 50%,transparent 0 5deg,#fff3 5deg 5.6deg,transparent 5.6deg 9deg);-webkit-mask:radial-gradient(circle at 45% 50%,transparent 26%,#000 48%);mask:radial-gradient(circle at 45% 50%,transparent 26%,#000 48%);animation:gxLine .16s steps(2) infinite}
+.gxsp i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 12px 3px var(--gc);animation:gxSp var(--d) .7s ease-out infinite}
+.gxt{position:absolute;right:4%;bottom:7%;text-align:right;text-shadow:3px 3px 0 #000,0 0 6px #000,0 0 26px var(--gc)}
+.gxt small{display:block;color:#fff;font-size:clamp(14px,3vw,24px);letter-spacing:.3em;animation:gxFade .2s .9s both}
+.gxt b{font-family:var(--brush);font-weight:400;font-size:clamp(36px,9.6vw,104px);line-height:1.1;color:#fff;-webkit-text-stroke:1px #000;white-space:nowrap}.gxt span{display:inline-block;animation:gxStamp .22s both}
+.gxf{position:absolute;inset:0;background:#fff;opacity:0;animation:gxFlash 2.7s both}
+@keyframes gxL{from{transform:translateX(-110%) rotate(-7deg)}}@keyframes gxR{from{transform:translateX(110%) rotate(-7deg)}}
+@keyframes gx1Out{0%,88%{opacity:1}100%{opacity:0}}@keyframes gx2In{0%{opacity:0}4%,100%{opacity:1}}
+@keyframes gxZoom{0%{transform:scale(1.7)}14%{transform:scale(1.06)}100%{transform:scale(1.14) translateX(-1.5%)}}
+@keyframes gxLine{to{transform:rotate(3deg)}}@keyframes gxSp{0%{transform:none;opacity:0}20%{opacity:1}100%{transform:translate(40px,-34vh) scale(.2);opacity:0}}
+@keyframes gxStamp{from{opacity:0;transform:scale(3)}}@keyframes gxFade{from{opacity:0}}
+@keyframes gxFlash{0%,21%{opacity:0}24%{opacity:1}33%{opacity:0}92%{opacity:0}97%,100%{opacity:1}}@keyframes gxOut{0%,97%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.gxline,.gxsp,.gxf{display:none}}
 /* なぞり書き */
 .trace{display:flex;flex-direction:column;align-items:center;gap:8px;border-top:2px dashed #b99a6a;padding-top:12px}
 .trhead{display:flex;gap:12px;align-items:center;font-size:16px}.trhead b{font-weight:400;color:#8a3a2a}.trhead i{font-style:normal;font-family:var(--kyokasho);font-size:22px;padding:0 6px;opacity:.4}.trhead i.now{opacity:1;border-bottom:3px solid var(--red)}.trhead i.ok{opacity:1;color:#1f7a3a}
@@ -3530,7 +3554,7 @@ const GATTAI = {
 function castGattai(){
   if (!B || B.busy || (S.allyG || 0) < 100 || B.gattai || B.hint || B.sp) return;
   const id = pick((S.allies || []).filter(x => GATTAI[x])); if (!id) return;
-  S.allyG = 0; B.gattai = {id};
+  S.allyG = 0; B.gattai = {id}; new Image().src = `assets/gt_${id}.jpg`;
   const ar = $('#arena');
   ar.insertAdjacentHTML('beforeend', `<div class="gcut" style="--gc:${GATTAI[id].color}"><img class="px" src="assets/ally_${id}.png" alt=""><div><small>${ALLIES[id].short}と 力を合わせる！</small><b>${GATTAI[id].name}</b><span>この漢字を 手で書いて 発動せよ！</span></div></div>`);
   setTimeout(() => $('.gcut')?.remove(), 1800);
@@ -3550,10 +3574,23 @@ function hissatsuCutin(img, name, sub, color){
   setTimeout(() => tone([[110, .25], [82, .35]], 'sawtooth', .09), 260);
 }
 const heroCutImg = () => jobId() === 'hero' ? 'assets/face_hero.png' : heroSrc(S.lv, 'atk');
+const GATTAI_MS = 2700;
+// 合体わざ専用：剣士と仲間の目元がぶつかる → 仲間の必殺イラストが 画面いっぱいに出る
 function gattaiCutin(id){
   const ar = $('#arena'); if (!ar) return;
-  hissatsuCutin(id === 'kai' ? 'assets/ally_kai_atk.png' : `assets/face_${id}.png`, GATTAI[id].name, `合体わざ ── ${ALLIES[id].short}と剣士`, GATTAI[id].color);
-  setTimeout(() => anim(ar, 'shake-big', 550), HCUT_MS);
+  $('.gx')?.remove();
+  const g = GATTAI[id], face = id === 'kai' ? 'face_rival' : 'face_' + id;
+  const sparks = Array.from({length: 16}, () => `<i style="left:${Math.random() * 100}%;top:${30 + Math.random() * 70}%;--d:${(.9 + Math.random() * .9).toFixed(2)}s;--s:${(4 + Math.random() * 8).toFixed(0)}px"></i>`).join('');
+  const el = document.createElement('div'); el.className = 'gx'; el.style.setProperty('--gc', g.color); el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div class="gx1"><div class="gxh"><img class="px" src="${heroCutImg()}" alt=""><b>剣士</b></div><div class="gxa"><img class="px" src="assets/${face}.png" alt=""><b>${ALLIES[id].short}</b></div></div>
+    <div class="gx2"><div class="gxart"><img src="assets/gt_${id}.jpg" alt=""></div><div class="gxline"></div><div class="gxsp">${sparks}</div>
+      <div class="gxt"><small>合体わざ</small><b>${[...g.name].map((c, i) => `<span style="animation-delay:${(1 + i * .06).toFixed(2)}s">${c}</span>`).join('')}</b></div></div><div class="gxf"></div>`;
+  document.body.appendChild(el);
+  const alive = f => () => { if (el.isConnected) f(); };
+  tone([[392, .08], [523, .08], [784, .16]], 'square', .06);
+  setTimeout(alive(() => { SE.crit(); }), 640);
+  setTimeout(alive(() => tone([[98, .3], [73, .4]], 'sawtooth', .08)), 1050);
+  setTimeout(() => { el.remove(); if (B && $('#arena')) anim($('#arena'), 'shake-big', 550); }, GATTAI_MS);
 }
 // (8) ボスの 第二形態：HPが半分になると 怒って すがたが変わり、問題のしばりがつく
 function canAwaken(){
@@ -3985,9 +4022,9 @@ function onCorrect(){
   const ougi = !ult && B.streak >= 10 && B.streak % 5 === 0;
   const hits = (ult ? [3.2] : crit ? (hasSkill('renzoku') ? [1.5, 1.5] : [1.8]) : gattai ? [1] : Array(nCombo).fill(1 / nCombo)).map(m => Math.round(base * m * (0.9 + Math.random() * .2)));
   if (B.streak >= 2) comboPop(B.streak, ougi);
-  if (ougi) hissatsuCutin(heroCutImg(), '漢字乱れ斬り', `奥義 ── ${B.streak}コンボ`, '#ff4a8a');
-  if (ult) hissatsuCutin(heroCutImg(), '漢字斬り', '必殺', '#ffb000');
-  const cutDelay = (ult || ougi || gattai) ? HCUT_MS : 0;
+  if (ougi && !gattai) hissatsuCutin(heroCutImg(), '漢字乱れ斬り', `奥義 ── ${B.streak}コンボ`, '#ff4a8a');
+  if (ult && !gattai) hissatsuCutin(heroCutImg(), '漢字斬り', '必殺', '#ffb000');
+  const cutDelay = gattai ? GATTAI_MS : (ult || ougi) ? HCUT_MS : 0;
   if (gattai) { gattaiCutin(gattai.id); allyGainExp(gattai.id, 15); }
   const dmg = hits.reduce((a, b) => a + b, 0);
   const tier = heroTier(S.lv), slashCol = S.sword !== 'bokuto' ? SW().color : jobId() === 'hero' ? SLASH_COLOR[tier - 1] : JOB().color;
