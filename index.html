@@ -337,6 +337,15 @@ img.px{image-rendering:pixelated}
 .gattaibtn i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3a6aff,#9a6aff);opacity:.45}
 .gattaibtn span{position:relative}
 .gattaibtn.ready{border-color:var(--gold);animation:pulse .8s infinite}
+/* なぞり書き */
+.trace{display:flex;flex-direction:column;align-items:center;gap:8px;border-top:2px dashed #b99a6a;padding-top:12px}
+.trhead{display:flex;gap:12px;align-items:center;font-size:16px}.trhead b{font-weight:400;color:#8a3a2a}.trhead i{font-style:normal;font-family:var(--kyokasho);font-size:22px;padding:0 6px;opacity:.4}.trhead i.now{opacity:1;border-bottom:3px solid var(--red)}.trhead i.ok{opacity:1;color:#1f7a3a}
+.trpad{width:min(280px,74vw);aspect-ratio:1;background:#fff;border:3px solid var(--ink);border-radius:4px;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.trpad polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.trgrid{stroke:#d9c9a3;stroke-width:.6;stroke-dasharray:3 3;fill:none}
+.trbase{stroke:#ded8cc;stroke-width:7}.trink{stroke:#22202a;stroke-width:5.5}.trnow{stroke:#ffc2b8;stroke-width:8}.trgo{stroke:#f0705c;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;animation:trgo 1.8s ease-in-out infinite}.trpen{stroke:#2456b8;stroke-width:5}
+.trdot{fill:var(--red)}.trnum{fill:#fff;font-size:7px;text-anchor:middle;pointer-events:none}.trmaru{fill:none;stroke:var(--red);stroke-width:3;stroke-dasharray:1;animation:trmaru .5s ease-out}
+.trmsg{font-size:15px;min-height:1.5em}.trbad{animation:trbad .35s}
+@keyframes trgo{0%{stroke-dashoffset:1}65%,100%{stroke-dashoffset:0}}@keyframes trmaru{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes trbad{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 /* 漢字検定道場 */
 .djin{width:100%}.djin img{width:64px;height:72px}
 .djbelt{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--text);white-space:nowrap}.djbelt i{width:26px;height:9px;background:var(--b);border:1px solid #fff9;border-radius:2px}
@@ -586,7 +595,7 @@ img{-webkit-user-drag:none}
 <div class="wrap" id="app"></div>
 
 <script src="dojo-data.js?v=1"></script>
-<script src="dojo.js?v=2"></script>
+<script src="dojo.js?v=3"></script>
 <script>
 // ===== 問題データ（テキスト「東6・II」より）=====
 // {漢字|よみ} が出題する部分
@@ -1449,7 +1458,7 @@ CHAPTERS.forEach((ch, ci) => {
 
 // ===== セーブ =====
 const DEF = {lv:1, exp:0, cleared:{}, beaten:{}, weak:{}, mode:'mix', kaki:'hand', sound:true, bgm:true, total:0,
-  login:{last:'', streak:0, days:0}, daily:null, items:{potion:0, seed:0}, stamps:{}, rival:{}, allies:[], kisho:{}, mastery:{}, allyLv:{}, missed:{}, kishoRe:{}, log:{}, goal:20, dex:{}, dexRw:0, stars:{}, tama:0, swords:{bokuto:0}, sword:'bokuto', hyaku:{best:0}, revDone:'', ending:false, special:{lv:1, best:0, met:false}, job:'hero', jobsUsed:{hero:true}};
+  login:{last:'', streak:0, days:0}, daily:null, items:{potion:0, seed:0}, stamps:{}, rival:{}, allies:[], allyG:0, kisho:{}, mastery:{}, allyLv:{}, missed:{}, kishoRe:{}, log:{}, goal:20, dex:{}, dexRw:0, stars:{}, tama:0, swords:{bokuto:0}, sword:'bokuto', hyaku:{best:0}, revDone:'', ending:false, special:{lv:1, best:0, met:false}, job:'hero', jobsUsed:{hero:true}};
 let S = JSON.parse(JSON.stringify(DEF));
 // デバッグモード中は 本当の記録とは別の場所に保存する（子どもの記録をこわさない）
 const DBG_ON = (() => { try { return localStorage.getItem('kanjioni6_dbgOn') === '1'; } catch (e) { return false; } })();
@@ -2404,7 +2413,7 @@ function skillBtn(){
   const j = JOB(), sk = j.skill, noDmg = B.sp && jobId() === 'mage';
   const can = B.mp >= sk.mp && !noDmg;
   return `<button class="btn small skillbtn" id="skillBtn" ${can ? '' : 'disabled'} title="${sk.desc}"><span class="mpcost">MP${sk.mp}</span>${sk.name}</button>
-    ${(S.allies || []).length && !B.sp && !B.hyaku ? `<button class="btn small gattaibtn ${(B.allyG || 0) >= 100 ? 'ready' : ''}" id="gattaiBtn" ${(B.allyG || 0) >= 100 && !B.gattai ? '' : 'disabled'}><i style="width:${B.allyG || 0}%"></i><span>${B.gattai ? '合体わざ 発動中' : `合体わざ ${B.allyG || 0}%`}</span></button>` : ''}
+    ${(S.allies || []).length && !B.sp && !B.hyaku ? `<button class="btn small gattaibtn ${(S.allyG || 0) >= 100 ? 'ready' : ''}" id="gattaiBtn" ${(S.allyG || 0) >= 100 && !B.gattai ? '' : 'disabled'}><i style="width:${S.allyG || 0}%"></i><span>${B.gattai ? '合体わざ 発動中' : `合体わざ ${S.allyG || 0}%`}</span></button>` : ''}
     ${B.stun ? '<span class="buff">鬼がひるみ中 次2ばい</span>' : ''}${B.charge > 1 ? `<span class="buff">次の正解 ${B.charge}ばい</span>` : ''}${B.guard ? `<span class="buff">かげぶんしん のこり${B.guard}</span>` : ''}${B.hint ? '<span class="buff">心眼・守りの型</span>' : ''}`;
 }
 function castSkill(){
@@ -2449,7 +2458,7 @@ function fx(kind, color){
 }
 // ひらめき：4たくから まちがいを2つ消す／手書きなら お手本をうすく出す
 function applyHint(){
-  if (!B.hint || !B.q) return;
+  if (!B || !B.hint || !B.q) return;
   const ans = B.q.kind === 'bushu' ? BUSHU[B.q.bch][1] : B.q.kind === 'yomi' ? B.q.it.yomi : B.q.it.target;
   const wrong = [...document.querySelectorAll('.choice')].filter(b => b.dataset.v !== ans && !b.disabled);
   if (wrong.length) { shuffle(wrong).slice(0, 2).forEach(b => { b.disabled = true; b.classList.add('ng'); }); return; }
@@ -3441,7 +3450,7 @@ function kishoRevivePanel(){
 }
 
 // 月・心眼（守りの型）：答えが見えるかわりに、その1問は こうげきも ダメージもない
-function moonGuard(ok){
+function moonGuard(ok, word){
   B.busy = true;
   const ar = $('#arena');
   ar.insertAdjacentHTML('beforeend', '<div class="moonguard"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#c8d8ff" stroke-width="4" stroke-dasharray="8 6"/><path d="M62 22a30 30 0 1 0 0 56a24 24 0 1 1 0-56z" fill="#e8f0ff" opacity=".85"/></svg></div>');
@@ -3457,7 +3466,13 @@ function moonGuard(ok){
     setTimeout(() => SE.tap(), 250);
     $('#msg').textContent = `${B.mon.name}の こうげき！ …しかし 月の守りで ダメージを うけない！`;
     if (B.sp) setTimeout(() => spTimerStop(), 0);
-    setTimeout(() => { if (B && $('#heroArt')) askNext(); }, 1300);
+    setTimeout(() => {
+      if (!B || !$('#heroArt')) return;
+      if (!word || !traceChars(word).length) return askNext();
+      const sh = $('#sheet'), it = B.q.it; sh.querySelectorAll('.row, .answer').forEach(x => x.remove());
+      sh.insertAdjacentHTML('beforeend', `<div class="answer">正しくは「${esc(it.pre)}<b>${esc(it.target)}</b>${esc(it.post)}」</div>`);
+      withTrace(sh, word, () => { sh.insertAdjacentHTML('beforeend', '<div class="row"><button class="btn gold" id="goNext">つぎへ ▶</button></div>'); $('#goNext').onclick = askNext; });
+    }, 1300);
   }
 }
 
@@ -3513,9 +3528,9 @@ const GATTAI = {
   kai: {name: '鬼斬り・双つ月', color: '#e0c0ff'},
 };
 function castGattai(){
-  if (!B || B.busy || (B.allyG || 0) < 100 || B.gattai || B.hint || B.sp) return;
+  if (!B || B.busy || (S.allyG || 0) < 100 || B.gattai || B.hint || B.sp) return;
   const id = pick((S.allies || []).filter(x => GATTAI[x])); if (!id) return;
-  B.allyG = 0; B.gattai = {id};
+  S.allyG = 0; B.gattai = {id};
   const ar = $('#arena');
   ar.insertAdjacentHTML('beforeend', `<div class="gcut" style="--gc:${GATTAI[id].color}"><img class="px" src="assets/ally_${id}.png" alt=""><div><small>${ALLIES[id].short}と 力を合わせる！</small><b>${GATTAI[id].name}</b><span>この漢字を 手で書いて 発動せよ！</span></div></div>`);
   setTimeout(() => $('.gcut')?.remove(), 1800);
@@ -3702,7 +3717,8 @@ function renderBattle(){
   ${spSealBar()}
   ${itemBar()}
   <section class="sheet" id="sheet"></section>`;
-  $('#back').onclick = () => { spTimerStop(); if (B && B.hyaku) clearInterval(B.hyaku.timer); B = null; renderMap(); };
+  $('#back').onclick = () => { spTimerStop(); if (B && B.gattai) S.allyG = 100;   // 発動する前に やめたら ゲージは もどす
+    save(); if (B && B.hyaku) clearInterval(B.hyaku.timer); B = null; renderMap(); };
   bindItems();
   const t = heroTier(S.lv); ['atk', 'dmg'].forEach(p => { const im = new Image(); im.src = heroSrc(S.lv, p); });
   if (B.mon.boss && B.mon.hp === B.mon.max && !B.bossShown) {
@@ -3788,19 +3804,87 @@ function autoGrade(it){
   $('#judgeMsg')?.remove();
   $('#handBtns').outerHTML = `<div class="judge ${ok ? 'ok' : 'ng'}" id="judgeMsg"><b>${ok ? '◯ せいかい！' : '✕ ざんねん'}</b>${notes.length ? '<br>' + notes.join('<br>') : ''}</div>`;
   if (ok) { $('#judgeMsg').insertAdjacentHTML('afterend', `<div class="answer">こたえ：<b>${esc(it.target)}</b>${esc(it.post)}</div>`); setTimeout(onCorrect, 700); return; }
+  B.ngChars = chars.filter((_, i) => !results[i].ok).join('');
+  const moonMiss = B.hint;
   onWrong(false);
   setTimeout(() => {
-    const r = $('#sheet .row'); if (!r) return;
+    const r = $('#goRow'); if (!r || moonMiss) return;
     r.insertAdjacentHTML('beforeend', '<button class="btn small" id="override">判定がおかしい？ ◯にする</button>');
     $('#override').onclick = () => {
       $('#override').remove();
       if (S.weak[it.id]) { S.weak[it.id] -= 2; if (S.weak[it.id] <= 0) delete S.weak[it.id]; }
       B.wrong--; B.heroHp = Math.min(maxHpOf(S.lv), B.heroHp + Math.round(B.mon.atk)); updateHeroHp();
-      document.querySelectorAll('#sheet .row, #sheet .answer').forEach(x => x.remove());
+      document.querySelectorAll('#sheet .row, #sheet .answer, #sheet .trace').forEach(x => x.remove());
       $('#judgeMsg').outerHTML = '<div class="judge ok" id="judgeMsg"><b>◯ せいかいにしたよ</b></div>';
       B.busy = true; onCorrect();
     };
-  }, 350);
+  }, 500);
+}
+// ===== なぞり書き（かき問題で まちがえたとき）=====
+// word の漢字を 1画ずつ 正しい順番でなぞる。ぜんぶ終わるか「とばす」で done(なぞり終えたか) をよぶ
+function traceChars(word){ return window.STROKES ? [...new Set([...word])].filter(c => STROKES[c]) : []; }
+function traceUI(host, word, done){
+  const chars = traceChars(word); if (!chars.length) return done(false);
+  let ci = 0, si = 0, miss = 0, active = null, pts = [], over = false;
+  const el = document.createElement('div'); el.className = 'trace'; host.appendChild(el);
+  const P = f => { const a = []; for (let i = 0; i < f.length; i += 2) a.push([f[i], f[i + 1]]); return a; };
+  const line = (a, cls) => `<polyline class="${cls}" pathLength="1" points="${a.map(q => q.map(v => (+v).toFixed(1)).join(',')).join(' ')}"/>`;
+  const end = ok => { if (over) return; over = true; el.querySelector('.trskip')?.remove(); done(ok); };
+  const draw = () => {
+    const st = STROKES[chars[ci]].map(P), cur = st[si];
+    el.innerHTML = `<div class="trhead"><b>なぞって おぼえよう</b><span>${chars.map((c, i) => `<i class="${i < ci ? 'ok' : i === ci ? 'now' : ''}">${c}</i>`).join('')}</span></div>
+      <svg class="trpad" viewBox="0 0 109 109" role="img" aria-label="「${chars[ci]}」をなぞる"><path class="trgrid" d="M54.5 0V109M0 54.5H109"/>
+        ${st.map(a => line(a, 'trbase')).join('')}${st.slice(0, si).map(a => line(a, 'trink')).join('')}
+        ${cur ? line(cur, 'trnow') + line(cur, 'trgo') + `<circle class="trdot" cx="${cur[0][0]}" cy="${cur[0][1]}" r="5"/><text class="trnum" x="${cur[0][0]}" y="${cur[0][1] + 2.4}">${si + 1}</text>` : ''}
+        <polyline class="trpen" points=""/>${cur ? '' : '<circle class="trmaru" pathLength="1" cx="54.5" cy="54.5" r="47"/>'}</svg>
+      <div class="trmsg">${cur ? `${si + 1}画目（ぜんぶで ${st.length}画）　赤い丸から なぞろう` : 'よく書けました！'}</div>
+      <button class="btn small trskip">なぞらずに すすむ</button>`;
+    el.querySelector('.trskip').onclick = () => { el.remove(); end(false); };
+    const svg = el.querySelector('.trpad'), pen = el.querySelector('.trpen');
+    const pos = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 109, (e.clientY - r.top) / r.height * 109]; };
+    const add = e => { pts.push(pos(e)); pen.setAttribute('points', pts.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')); };
+    if (!cur) return;
+    svg.onpointerdown = e => {
+      e.preventDefault(); if (e.pointerType === 'pen') PEN_USED = true;
+      if (active !== null || (PEN_USED && e.pointerType === 'touch')) return;
+      active = e.pointerId; pts = []; try { svg.setPointerCapture(e.pointerId); } catch (_) {} add(e);
+    };
+    svg.onpointermove = e => { if (e.pointerId !== active) return; e.preventDefault(); const v = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (v.length ? v : [e]).forEach(add); };
+    svg.onpointercancel = e => { if (e.pointerId === active) { active = null; pen.setAttribute('points', ''); } };
+    svg.onpointerup = e => {
+      if (e.pointerId !== active) return; active = null;
+      const why = traceCheck(pts, cur, miss);
+      if (why) { miss++; pen.setAttribute('points', ''); anim(svg, 'trbad', 350); el.querySelector('.trmsg').textContent = why; return; }
+      miss = 0; si++; tone([[660 + si * 25, .05]], 'triangle', .05); draw();
+      if (si >= st.length) {
+        SE.tap(); const last = ci + 1 >= chars.length;
+        if (last) { el.querySelector('.trskip').remove(); tone([[784, .08], [1047, .08], [1319, .2]], 'triangle', .06); end(true); }
+        else setTimeout(() => { if (over || !el.isConnected) return; ci++; si = 0; draw(); }, 800);
+      }
+    };
+  };
+  draw();
+}
+// なぞった線が お手本の画に そっているか。よければ ''、だめなら アドバイス。何度もまちがえたら 少しやさしくする
+function traceCheck(pts, tpl, miss = 0){
+  const len = a => a.reduce((t, q, i) => i ? t + Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) : 0, 0);
+  const at = (a, n) => { const L = len(a); if (!L) return Array.from({length: n}, () => a[0]); const out = []; let i = 1, acc = 0;
+    for (let k = 0; k < n; k++) { const t = L * k / (n - 1); let d = Math.hypot(a[i][0] - a[i - 1][0], a[i][1] - a[i - 1][1]);
+      while (i < a.length - 1 && acc + d < t) { acc += d; i++; d = Math.hypot(a[i][0] - a[i - 1][0], a[i][1] - a[i - 1][1]); }
+      const f = d ? Math.min(1, (t - acc) / d) : 0; out.push([a[i - 1][0] + (a[i][0] - a[i - 1][0]) * f, a[i - 1][1] + (a[i][1] - a[i - 1][1]) * f]); } return out; };
+  const N = 12, u = at(pts, N), m = at(tpl, N), ease = 1 + Math.min(miss, 4) * .15;
+  const D = (a, b) => a.reduce((t, q, i) => t + Math.hypot(q[0] - b[i][0], q[1] - b[i][1]), 0) / N;
+  const f = D(u, m), r = D(u, m.slice().reverse()), L = len(tpl);
+  if (len(pts) < L * .45 / ease) return 'さいごまで なぞろう';
+  if (r < f && L > 14) return '書く向きが ぎゃくだよ。赤い丸から 始めよう';
+  return f > 11 * ease ? '線から はみ出したよ。ゆっくり なぞろう' : '';
+}
+// 答えの下に なぞり書きを出して、終わったら「つぎへ」を見せる
+function withTrace(sheet, word, showNext){
+  if (!word || !traceChars(word).length) return showNext();
+  const cv = $('#pad'); if (cv) { cv.style.width = 'auto'; cv.style.height = '110px'; }   // 自分の字は 小さくして見くらべる
+  traceUI(sheet, word, showNext);
+  sheet.querySelector('.trace')?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
 }
 function selfGrade(it){
   const html = `<div class="answer">こたえ：<b>${esc(it.target)}</b>${esc(it.post)}</div>
@@ -3886,7 +3970,7 @@ function onCorrect(){
   const crit = !ult && hasSkill('tame') && B.streak >= 3 && B.streak % 3 === 0;
   const moon = B.hint;
   const charge = B.charge || 1, chargeHeal = B.chargeHeal; B.charge = moon ? charge : 1; B.chargeHeal = moon ? chargeHeal : false; B.hint = false;
-  if (!B.sp && (S.allies || []).length) B.allyG = Math.min(100, (B.allyG || 0) + 10 + 2 * S.allies.length);
+  if (!B.sp && (S.allies || []).length) S.allyG = Math.min(100, (S.allyG || 0) + 10 + 2 * S.allies.length);
   allyExpAll(B.mon && B.mon.boss ? 3 : 2);
   gainMp(MP_GAIN());
   if (moon) return moonGuard(true);
@@ -3949,6 +4033,7 @@ function onCorrect(){
 function onWrong(self){
   if (B.hyaku) return hyakuWrong();
   const {it, kind} = B.q;
+  const word = kind === 'kaki' ? B.ngChars || it.target : ''; B.ngChars = '';   // なぞり書きする字
   master(it, false);
   B.streak = 0; B.wrong++;
   S.weak[it.id] = Math.min(3, (S.weak[it.id] || 0) + 2);
@@ -3956,7 +4041,7 @@ function onWrong(self){
   if (B.sp) spTimerStop();
   const moon = B.hint;
   B.hint = false;
-  if (moon) return moonGuard(false);
+  if (moon) return moonGuard(false, word);
   if (B.gattai) { B.gattai = null; toast('合体わざは 失敗… 力が 散ってしまった'); }
   const tameHit = !!B.mon.tame; B.mon.tame = null; renderTame();
   if (tameHit) { $('#arena').insertAdjacentHTML('beforeend', `<div class="skillcall tamehit">大技！</div>`); setTimeout(() => $('.skillcall.tamehit')?.remove(), 1100); }
@@ -3966,6 +4051,7 @@ function onWrong(self){
   anim($('#monArt'), boss ? 'm-atk-boss' : 'm-atk', boss ? 750 : 600);
   if (B.mon.posed) { setTimeout(() => monPose('atk'), 150); setTimeout(() => monPose(''), 800); }
   setTimeout(() => {
+    if (!B || !$('#arena')) return;
     SE.ouch();
     anim($('#heroArt'), 'h-hurt', 500); heroPose('dmg'); setTimeout(() => heroPose(''), 650);
     if (boss) { anim($('#arena'), 'shake-big', 550); $('#arena').insertAdjacentHTML('beforeend', '<div class="redflash"></div>'); setTimeout(() => $('.redflash')?.remove(), 500); }
@@ -3989,10 +4075,9 @@ function onWrong(self){
     const sheet = $('#sheet');
     const old = sheet.querySelector('.answer'); old && old.remove();
     sheet.querySelectorAll('.row').forEach(r => r.remove());
-    sheet.insertAdjacentHTML('beforeend', `${self ? '' : ans}<div class="row"><button class="btn gold" id="goNext">つぎへ ▶</button></div>`);
+    sheet.insertAdjacentHTML('beforeend', `${self ? '' : ans}<div class="row" id="goRow"></div>`);
     if (self) sheet.insertAdjacentHTML('beforeend', '<div class="answer" style="font-size:16px">にがてリストに入れたよ。あとで復習しよう！</div>');
-    $('#goNext').focus();
-    $('#goNext').onclick = () => {
+    const next = () => {
       if (B.heroHp <= 0) {
         BGM.play('lose');
         overlay(`<div>${heroImg(S.lv)}</div><h3>やられてしまった…</h3><p>でも経験値も、あいてにあたえたダメージもそのまま！<br>もういちど立ち上がろう。</p><button class="btn gold" id="revive">ふっかつする</button>`, () => {
@@ -4000,6 +4085,12 @@ function onWrong(self){
         });
       } else askNext();
     };
+    const tr = document.createElement('div'); $('#goRow').before(tr);
+    withTrace(tr, word, () => {
+      const row = $('#goRow'); if (!row) return;
+      row.insertAdjacentHTML('afterbegin', '<button class="btn gold" id="goNext">つぎへ ▶</button>');
+      $('#goNext').onclick = next; $('#goNext').focus({preventScroll: true}); row.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    });
   }, boss ? 420 : 330);
 }
 function updateHeroHp(){

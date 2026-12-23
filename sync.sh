@@ -14,6 +14,6 @@ touch .nojekyll
 git add -A
 git commit -q -m "${1:-Update game}
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" || echo "no changes"
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" || echo "no changes"
 git push -q origin main
 echo "published"

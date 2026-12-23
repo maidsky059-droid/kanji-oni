@@ -185,7 +185,7 @@ const DJ = (() => {
     if (q.n) {
       const r = [...q.a].map((c, i) => RECOG.judge(((a.ink || [])[i] || []).map(s => s.map(([x, y]) => [x * 109, y * 109])), c));
       const bad = r.find(x => !x || !x.ok), hand = !bad, oku = q.t !== 'okuri' || a.v === q.o;
-      return {ok: hand && oku, hand, oku, note: !hand ? (bad && bad.empty ? '書いていない字があるよ' : bad && Math.abs(bad.nIn - bad.nTpl) >= 2 ? `画の数がちがうよ（${bad.nIn}画 → 正しくは${bad.nTpl}画）` : bad && bad.best && !q.a.includes(bad.best) ? `「${bad.best}」に見えるよ` : '形をよく見てみよう') : !oku ? `送りがなが ちがうよ（${a.v || 'なし'}）` : ''};
+      return {ok: hand && oku, hand, oku, bad: [...q.a].filter((_, i) => !r[i] || !r[i].ok).join(''), note: !hand ? (bad && bad.empty ? '書いていない字があるよ' : bad && Math.abs(bad.nIn - bad.nTpl) >= 2 ? `画の数がちがうよ（${bad.nIn}画 → 正しくは${bad.nTpl}画）` : bad && bad.best && !q.a.includes(bad.best) ? `「${bad.best}」に見えるよ` : '形をよく見てみよう') : !oku ? `送りがなが ちがうよ（${a.v || 'なし'}）` : ''};
     }
     return {ok: a.v === q.a, note: ''};
   }
@@ -224,10 +224,13 @@ const DJ = (() => {
     if (r.ok) { SE.hit(); anim($('#heroArt'), 'h-atk', 450); heroPose('atk'); setTimeout(() => heroPose(''), 400); } else SE.ouch();
     $('#djok').outerHTML = `<div class="judge ${r.ok ? 'ok' : 'ng'}" id="judgeMsg"><b>${r.ok ? '◯ せいかい！' : '✕ ざんねん'}</b>${r.note ? '<br>' + r.note : ''}</div>
       <div class="answer">こたえ：<b>${full(q)}</b></div>${q.ex ? `<div class="djex">${q.ex}</div>` : ''}
-      <div class="row"><button class="btn gold" id="djnext">${X.i + 1 < X.qs.length ? 'つぎへ ▶' : 'けっかを見る ▶'}</button>${!r.ok && q.n && !r.hand && r.oku ? '<button class="btn small" id="djfix">判定がおかしい？ ◯にする</button>' : ''}</div>`;
-    const fix = $('#djfix'); if (fix) fix.onclick = () => { X.ng.pop(); mark(true); const L = S.log[today()]; if (L) L.ok++; save(); react(true); $('#judgeMsg').outerHTML = '<div class="judge ok" id="judgeMsg"><b>◯ せいかいにしたよ</b></div>'; fix.remove(); };
+      <div id="djtrace"></div><div class="row" id="djrow2"><button class="btn gold" id="djnext">${X.i + 1 < X.qs.length ? 'つぎへ ▶' : 'けっかを見る ▶'}</button>${!r.ok && q.n && !r.hand && r.oku ? '<button class="btn small" id="djfix">判定がおかしい？ ◯にする</button>' : ''}</div>`;
+    const nx = $('#djnext');
+    $('#undo')?.parentElement.remove();
+    if (!r.ok && r.bad) { nx.hidden = true; withTrace($('#djtrace'), r.bad, () => { nx.hidden = false; nx.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }); }
+    const fix = $('#djfix'); if (fix) fix.onclick = () => { $('#djtrace').remove(); nx.hidden = false; X.ng.pop(); mark(true); const L = S.log[today()]; if (L) L.ok++; save(); react(true); $('#judgeMsg').outerHTML = '<div class="judge ok" id="judgeMsg"><b>◯ せいかいにしたよ</b></div>'; fix.remove(); };
     $('#djnext').onclick = () => { SE.tap(); X.i++; X.i < X.qs.length ? askP() : endP(); };
-    $('#djnext').scrollIntoView({block: 'nearest', behavior: 'smooth'}); $('#djnext').focus({preventScroll: true});
+    if (!nx.hidden) { nx.scrollIntoView({block: 'nearest', behavior: 'smooth'}); nx.focus({preventScroll: true}); }
   }
   function endP(){
     const d = st(), sc = Math.round(X.ok / X.qs.length * 100), b0 = beltNo(), si = X.si;
