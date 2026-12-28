@@ -88,14 +88,58 @@ const DJ = (() => {
   const saveExam = x => { try { x ? localStorage.setItem(EX_KEY(), JSON.stringify(x)) : localStorage.removeItem(EX_KEY()); } catch (e) {} };
   const missList = () => Object.keys(st().miss).map(id => { const i = id.indexOf(':'); try { return build(+id.slice(0, i), id.slice(i + 1)); } catch (e) { return null; } }).filter(Boolean);
 
-  // ---- マップの入口 ----
-  function panel(){
-    const x = loadExam(), m = Object.keys(st().miss).length;
-    return `<section class="panel djpanel"><h2>漢字検定道場　<small>5級に挑戦</small></h2>
-      <button class="stage djin" id="dojoBtn"><img class="px" src="assets/dojo_m1.png" alt="師範"><div style="min-width:0"><div class="nm">道場に入る　${beltTag(beltNo())}</div>
-      <div class="meta">${x ? '模擬試験のとちゅう！ 続きからできるよ' : m ? `まちがい直しが ${m}問 まっているぞ` : '本番と同じ11分野を 練習できる'}</div></div></button></section>`;
+  // ---- 今日の勉強（1日20問・11分野から・聞かれる字は すべて6年生の漢字）----
+  const DAY = [[10, 5], [0, 4], [1, 2], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 2]], DAY_N = 20;
+  const DROW = {3: ['okuri', r => r[0] + r[1], r => r[0]], 4: ['onkun', r => r[0], r => r[0]], 5: ['yoji', r => r[0], r => [...r[0]][+r[2]]],
+    6: ['taigi', r => r[1] + '-' + r[2], r => [...r[2]][+r[3]]], 7: ['tsukuri', r => r[0], r => r[0]], 8: ['kousei', r => r[0], r => r[0]], 9: ['doon', r => r[1] + r[2], r => r[2]]};
+  function dayPick(si, n){
+    if (si === 0 || si === 10) return Array.from({length: n}, () => pickG6(si ? 'kaki' : 'yomi', si ? a => [...a.target].length <= 3 && okAll(a.target) : null).it.id);
+    if (si === 1) return Array.from({length: n}, (_, i) => pickG6('bushu').bch + (i % 2 ? '.n' : '.c'));
+    const seen = g6Seen(), g = w => [...w].filter(c => G6.includes(c)), bump = w => g(w).forEach(c => seen[c] = (seen[c] || 0) + 1);
+    if (si === 2) return Array.from({length: n}, () => { const c = least([...G6].filter(c => STROKES[c] && STROKES[c].length >= 5), c => seen[c] || 0); bump(c); return `${c}.${1 + Math.floor(Math.random() * (STROKES[c].length - 1))}.${pick(['n', 't'])}`; });
+    // まだ出していない問題 → 出た回数の少ない漢字 の順に えらぶ
+    const [name, key, asked] = DROW[si], used = st().asked = st().asked || {}, out = [];
+    while (out.length < n) {
+      const x = least(D[name].filter(x => g(asked(x)).length && !out.includes(key(x))), x => (used[si + ':' + key(x)] || 0) * 1000 + Math.min(...g(asked(x)).map(c => seen[c] || 0)));
+      out.push(key(x)); used[si + ':' + key(x)] = (used[si + ':' + key(x)] || 0) + 1; bump(asked(x));
+    }
+    return out;
   }
-  const bind = () => { const b = $('#dojoBtn'); if (b) b.onclick = () => { SE.tap(); home(); }; };
+  function newDay(times){
+    const miss = shuffle(missList().filter(q => [...q.w].some(c => G6.includes(c)))).slice(0, 3).map(q => q.id), ids = [];   // 前にまちがえた問題を 3問まで まぜる
+    for (const [si, n] of DAY) {
+      const again = miss.filter(id => +id.split(':')[0] === si).slice(0, n);
+      ids.push(...again, ...dayPick(si, n - again.length).map(k => si + ':' + k));
+    }
+    const set = new Set(ids); while (set.size < DAY_N) set.add('10:' + dayPick(10, 1)[0]);
+    st().day = {d: today(), ids: shuffle([...set]), i: 0, ok: 0, ng: [], times};
+    save();
+  }
+  const dayNow = () => { const t = st().day; return t && t.d === today() ? t : null; };
+  const idQ = id => { const i = id.indexOf(':'); return build(+id.slice(0, i), id.slice(i + 1)); };
+  function study(){
+    let t = dayNow();
+    if (!t) { newDay(0); t = dayNow(); } else if (t.done) { newDay(t.times); t = dayNow(); }
+    const qs = t.ids.map(idQ);
+    X = {prac: true, day: true, si: -2, qs, i: t.i, ok: t.ok, ng: t.ng.map(idQ)};
+    B = null; t.i < qs.length ? askP() : endP();
+  }
+  const keepDay = () => { if (!X.day) return; const t = st().day; t.i = X.i + 1; t.ok = X.ok; t.ng = X.ng.map(q => q.id); };
+
+  // ---- マップの入口（「今日の修行」の中に出す）----
+  function dayCard(){
+    const t = dayNow(), n = t ? t.ids.length : DAY_N, k = t ? t.i : 0, done = t && t.done;
+    return `<button class="stage daycard ${done ? 'done' : ''}" id="studyBtn"><img class="px" src="assets/${done ? 'dojo_m3' : 'dojo_m1'}.png" alt="師範"><div class="daymain">
+      <div class="nm">今日の勉強　${beltTag(beltNo())}</div>
+      <div class="meta">漢字検定5級の形で 6年生の漢字を ${n}問<br>読み・書き取り・部首・四字熟語など 11分野から</div>
+      <div class="dayprog"><div class="mbar"><i style="width:${k / n * 100}%"></i></div><span>${k}/${n}</span></div>
+      <div class="daygo">${done ? '今日の分は 達成！　もう20問 やる ▶' : t && t.times ? (k ? 'おかわりの続きから ▶' : 'おかわりを はじめる ▶') : k ? '続きから ▶' : 'はじめる ▶'}</div></div></button>`;
+  }
+  const status = () => { const x = loadExam(), m = Object.keys(st().miss).length; return x ? '試験のとちゅう！' : m ? `まちがい直し ${m}問` : '分野別・模擬試験'; };
+  const bind = () => {
+    const b = $('#dojoBtn'); if (b) b.onclick = () => { SE.tap(); home(); };
+    const c = $('#studyBtn'); if (c) c.onclick = () => { SE.tap(); guard(study); };
+  };
   const guard = fn => { if (window.STROKES && RECOG.ready()) return fn(); toast('漢字のデータを 読みこみ中… もう一度 押してね'); };
 
   // ---- 道場の中 ----
@@ -200,10 +244,10 @@ const DJ = (() => {
   const shuffleKeep = (s, si) => s.pick(10).map(k => build(si, k)).filter(Boolean);
   function askP(){
     const q = X.qs[X.i], s = SEC[q.s], a = {}; X.t0 = Date.now(); window.scrollTo(0, 0);
-    $('#app').innerHTML = `<div class="top"><button class="btn small" id="djback">◀ 道場</button><div class="area">${X.si < 0 ? 'まちがい直し' : s.name}</div><div class="dots">${X.qs.map((_, i) => `<i class="${i < X.i ? 'done' : i === X.i ? 'now' : ''}"></i>`).join('')}</div></div>
-      ${scene('dojo_m2', X.i ? s.inst : s.tip, true)}
+    $('#app').innerHTML = `<div class="top"><button class="btn small" id="djback">${X.day ? '◀ マップ' : '◀ 道場'}</button><div class="area">${X.day ? '今日の勉強' : X.si < 0 ? 'まちがい直し' : s.name}</div><div class="dots">${X.qs.map((_, i) => `<i class="${i < X.i ? 'done' : i === X.i ? 'now' : ''}"></i>`).join('')}</div></div>
+      ${scene('dojo_m2', X.i || X.day ? s.inst : s.tip, true)}
       <section class="sheet djsheet" id="sheet"><div class="qhead"><span class="tag">${s.name}</span><span class="streak">${X.i + 1} / ${X.qs.length}</span></div>${body(q)}<button class="btn gold" id="djok">こたえあわせ</button></section>`;
-    $('#djback').onclick = () => { SE.tap(); home(); };
+    $('#djback').onclick = () => { SE.tap(); X.day ? renderMap() : home(); };
     wire(q, a);
     $('#djok').onclick = () => {
       if (!answered(q, a)) return say('まず 答えを入れるのじゃ。');
@@ -218,7 +262,9 @@ const DJ = (() => {
     document.querySelectorAll('#sheet .choice').forEach(b => { if (b.dataset.o === q.a) b.classList.add('ok'); else if (b.classList.contains('sel') && b.dataset.o != null) b.classList.add('ng'); });
     const sec = SEC[q.s];
     const mark = ok => { const d = st(); if (ok) { X.ok++; delete d.miss[q.id]; } else { d.miss[q.id] = 1; X.ng.push(q); } };
-    mark(r.ok); logAnswer(sec.log || null, r.ok); if (r.ok) { S.total++; stampToday(); track('correct'); if (sec.log) track(sec.log); if (q.n) track('hand'); } save();
+    const it = q.s === 0 || q.s === 10 ? ALL.find(x => x.id === q.k) : null;
+    const old = it && JSON.stringify([(S.mastery || {})[it.id] || null, (S.missed || {})[it.id] || null]);
+    mark(r.ok); keepDay(); it ? master(it, r.ok, sec.log) : logAnswer(sec.log || null, r.ok); if (r.ok) { S.total++; stampToday(); track('correct'); if (sec.log) track(sec.log); if (q.n) track('hand'); } save();
     const react = ok => { say(ok ? pick(OK) : pick(NG), ok ? 'dojo_m3' : 'dojo_m2'); };
     react(r.ok);
     if (r.ok) { SE.hit(); anim($('#heroArt'), 'h-atk', 450); heroPose('atk'); setTimeout(() => heroPose(''), 400); } else SE.ouch();
@@ -228,22 +274,25 @@ const DJ = (() => {
     const nx = $('#djnext');
     $('#undo')?.parentElement.remove();
     if (!r.ok && r.bad) { nx.hidden = true; withTrace($('#djtrace'), r.bad, () => { nx.hidden = false; nx.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }); }
-    const fix = $('#djfix'); if (fix) fix.onclick = () => { $('#djtrace').remove(); nx.hidden = false; X.ng.pop(); mark(true); const L = S.log[today()]; if (L) L.ok++; save(); react(true); $('#judgeMsg').outerHTML = '<div class="judge ok" id="judgeMsg"><b>◯ せいかいにしたよ</b></div>'; fix.remove(); };
+    const fix = $('#djfix'); if (fix) fix.onclick = () => { $('#djtrace').remove(); nx.hidden = false; X.ng.pop(); mark(true); keepDay();
+      if (it) { const [m, w] = JSON.parse(old); m ? S.mastery[it.id] = m : delete S.mastery[it.id]; w ? S.missed[it.id] = w : delete S.missed[it.id]; master(it, true, null, true); } const L = S.log[today()]; if (L) L.ok++; save(); react(true); $('#judgeMsg').outerHTML = '<div class="judge ok" id="judgeMsg"><b>◯ せいかいにしたよ</b></div>'; fix.remove(); };
     $('#djnext').onclick = () => { SE.tap(); X.i++; X.i < X.qs.length ? askP() : endP(); };
     if (!nx.hidden) { nx.scrollIntoView({block: 'nearest', behavior: 'smooth'}); nx.focus({preventScroll: true}); }
   }
   function endP(){
     const d = st(), sc = Math.round(X.ok / X.qs.length * 100), b0 = beltNo(), si = X.si;
     const best = si >= 0 && sc > (d.best[si] == null ? -1 : d.best[si]); if (best) d.best[si] = sc;
-    const b1 = beltNo(), tama = sc >= 80 ? 3 : 1; S.tama += tama;
+    const b1 = beltNo(), t = X.day && st().day, first = t && !t.done && !t.times, tama = (sc >= 80 ? 3 : 1) + (first ? 5 : 0); S.tama += tama;
+    if (t && !t.done) { t.done = true; t.times++; if (first) track('study'); }
     const ups = addExp(X.ok * 8); save();
     const good = sc >= 80; good ? SE.win() : SE.tap();
-    overlay(`<img class="px" src="assets/${good ? 'dojo_m3' : 'dojo_m1'}.png" alt="師範"><h3>${sc}点</h3><p>${X.qs.length}問中 ${X.ok}問 正解${best && sc ? '　自己ベスト！' : ''}<br>EXP +${X.ok * 8}　玉鋼 +${tama}</p>
+    overlay(`<img class="px" src="assets/${good ? 'dojo_m3' : 'dojo_m1'}.png" alt="師範"><h3>${X.day ? '今日の勉強 達成！　' : ''}${sc}点</h3><p>${X.qs.length}問中 ${X.ok}問 正解${best && sc ? '　自己ベスト！' : ''}<br>EXP +${X.ok * 8}　玉鋼 +${tama}</p>
       ${b1 > b0 ? `<div class="lvnew"><div>昇級！　${beltTag(b1)}を 授けよう！</div></div>` : ''}
       ${X.ng.length ? `<div class="weaklist">${X.ng.map(q => `<div><b>${full(q)}</b>　${q.ex || q.p}</div>`).join('')}</div>` : '<p>全問正解！ 言うことなしじゃ！</p>'}
-      <div class="row"><button class="btn gold" id="djagain">${si < 0 ? '道場へ' : 'もう一回'}</button>${si < 0 ? '' : '<button class="btn" id="djhome">道場へ</button>'}</div>`, () => {
+      <div class="row"><button class="btn gold" id="djagain">${X.day ? 'マップへ' : si < 0 ? '道場へ' : 'もう一回'}</button>${X.day ? '<button class="btn" id="djmore">もう20問</button>' : si < 0 ? '' : '<button class="btn" id="djhome">道場へ</button>'}</div>`, () => {
       const go = f => () => { closeOv(); ups.length ? showLevelUp(ups, f) : f(); };
-      $('#djagain').onclick = go(si < 0 ? home : () => practice(si)); if (si >= 0) $('#djhome').onclick = go(home);
+      if ($('#djmore')) $('#djmore').onclick = go(study);
+      $('#djagain').onclick = go(X.day ? renderMap : si < 0 ? home : () => practice(si)); if (si >= 0) $('#djhome').onclick = go(home);
     });
   }
 
@@ -348,5 +397,5 @@ const DJ = (() => {
     const belt = () => up && overlay(`<img class="px" src="assets/dojo_m3.png" alt="師範"><h3>昇級！</h3><p>${beltTag(b)}を 授けよう！<br>${NEXT[b]}</p><button class="btn gold" data-close>ありがとうございます！</button>`);
     if (first) { pass ? SE.win() : SE.tap(); X.ups.length ? showLevelUp(X.ups, belt) : belt(); } else belt();
   }
-  return {panel, bind, home, SEC, TOTAL, build, judge, practice, startExam, finish, beltNo, get X(){ return X; }, D, G6};
+  return {dayCard, status, study, dayNow, bind, home, SEC, TOTAL, build, judge, practice, startExam, finish, beltNo, get X(){ return X; }, D, G6};
 })();
