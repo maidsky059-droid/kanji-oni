@@ -3243,7 +3243,7 @@ function trainPanel(){
   const due = dueItems().length, doneToday = S.revDone === today();
   const L = dexList(), got = L.filter(x => S.dex[x.key]).length;
   const totalStars = Object.values(S.stars || {}).reduce((a, b) => a + b, 0);
-  const mastered = ALL.filter(a => starOf(a.id) >= 3).length;
+  const mastered = g6Round().got;
   return `<section class="panel train">
     <h2>修行の間</h2>
     <button class="stage revst ${due ? '' : 'locked'}" id="revBtn" ${due ? '' : 'disabled'}><img class="px" src="assets/weak_2.png" alt="">
@@ -3254,7 +3254,7 @@ function trainPanel(){
       <button class="tbtn" id="smithBtn"><b>刀鍛冶</b><span>玉鋼 ${S.tama}</span></button>
       <button class="tbtn" id="hyakuBtn"><b>百人組手</b><span>ベスト ${(S.hyaku || {}).best || 0}体</span></button>
     </div>
-    <div class="small-num">覚えた漢字（★3）${mastered} / ${ALL.length}　ステージの★ ${totalStars} / ${STAGE_LIST.length * 3}　装備：${SW().name}${swLv() ? ' +' + swLv() : ''}</div>
+    <div class="small-num">覚えた漢字（★3）${mastered} / ${G6_LIST.length}字　ステージの★ ${totalStars} / ${STAGE_LIST.length * 3}　装備：${SW().name}${swLv() ? ' +' + swLv() : ''}</div>
   </section>`;
 }
 function bindTrain(){
@@ -3348,7 +3348,7 @@ function showLog(){
     <table class="logtbl">
       <tr><th>この1週間</th><td>${wq}問（正解 ${wok}・正答率 ${wq ? Math.round(wok / wq * 100) : 0}%）／ ${wdays}日 ／ ${fmtMin(sum('sec'))}</td></tr>
       <tr><th>種類</th><td>${kinds.map(([k, v]) => `<div class="kb"><span>${({yomi: 'よみ', kaki: 'かき', bushu: '部首'})[k]}</span><i style="width:${v / kmax * 100}%"></i><b>${v}</b></div>`).join('')}</td></tr>
-      <tr><th>これまで</th><td>${tq}問 ／ ${fmtMin(tsec)} ／ 覚えた漢字 ${ALL.filter(a => starOf(a.id) >= 3).length}字 ／ にがて ${weakN}問</td></tr>
+      <tr><th>これまで</th><td>${tq}問 ／ ${fmtMin(tsec)} ／ 覚えた漢字 ${g6Round().got}字 ／ にがて ${weakN}問</td></tr>
     </table>
     <div class="goalset"><span>1日の目標</span>${[10, 20, 30, 50].map(g => `<button class="btn small ${goal === g ? 'gold' : ''}" data-goal="${g}">${g}問</button>`).join('')}</div>
     <div class="loglist">${days.slice().reverse().filter(d => S.log[d]).map(d => { const x = S.log[d];
