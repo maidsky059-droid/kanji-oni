@@ -361,6 +361,7 @@ img.px{image-rendering:pixelated}
 @keyframes gxStamp{from{opacity:0;transform:scale(3)}}@keyframes gxFade{from{opacity:0}}
 @keyframes gxFlash{0%,21%{opacity:0}24%{opacity:1}33%{opacity:0}92%{opacity:0}97%,100%{opacity:1}}@keyframes gxOut{0%,97%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.gxline,.gxsp,.gxf{display:none}}
+.g6round{margin:0 0 14px}.g6round>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.g6round small{color:var(--muted)}
 /* なぞり書き */
 .trace{display:flex;flex-direction:column;align-items:center;gap:8px;border-top:2px dashed #b99a6a;padding-top:12px}
 .trhead{display:flex;gap:12px;align-items:center;font-size:16px}.trhead b{font-weight:400;color:#8a3a2a}.trhead i{font-style:normal;font-family:var(--kyokasho);font-size:22px;padding:0 6px;opacity:.4}.trhead i.now{opacity:1;border-bottom:3px solid var(--red)}.trhead i.ok{opacity:1;color:#1f7a3a}
@@ -1410,47 +1411,47 @@ const LOOKMAP = {};
 LOOK.split(',').forEach(s => { const [k, ...v] = [...s]; LOOKMAP[k] = [...new Set([...(LOOKMAP[k]||[]), ...v.filter(c => c !== k)])]; });
 
 // ===== 章とステージと鬼 =====
-// 章 = テキストの単元。章の問題を順番にステージへ分ける。art = 鬼の絵の名前、bg = 背景
+// 章 = 冒険の舞台。問題は ステージに関係なく 6年生の191字から まんべんなく出る（pickG6）。art = 鬼の絵の名前、bg = 背景
 const CHAPTERS = [
- {id:'s1', name:'一学期のふくしゅう', key:[0, 0], sky:['#3a2040','#c06040'], stages:[
+ {id:'s1', name:'旅立ちの道', key:[0, 0], sky:['#3a2040','#c06040'], stages:[
   {area:'夕暮れの村', art:'o11', bg:'bgW1', mons:[['いたずら小鬼','slime'],['からかさおばけ','bat'],['ちょうちんおばけ','ghost'],['青い小鬼','slime'],['金棒の赤鬼','golem']]},
   {area:'竹やぶの小道', art:'o12', bg:'bgW2', mons:[['たけのこ小鬼','slime'],['化けダヌキ','mush'],['竹の精の鬼','ghost'],['一つ目小僧','mush'],['竹よろいの大鬼','golem']]}]},
- {id:'s2', name:'いま始まる新しいいま', key:[-2, -6], sky:['#203828','#507850'], stages:[
+ {id:'s2', name:'霧ふかい山', key:[-2, -6], sky:['#203828','#507850'], stages:[
   {area:'杉の森', art:'o21', bg:'bgW3', mons:[['木の葉天狗','bat'],['キツツキ妖怪','bat'],['きりかぶおばけ','mush'],['フクロウ鬼','ghost'],['大天狗','golem']]},
   {area:'霧の山道', art:'o22', bg:'bgW4', mons:[['霧の小鬼','ghost'],['山びこ','ghost'],['ろくろ首','ghost'],['山伏の鬼','mush'],['霧の山鬼','golem']]},
   {area:'滝の修行場', art:'o23', bg:'bgW5', mons:[['河童','mush'],['水しぶき小鬼','slime'],['カエル侍','mush'],['竜の子','dragon'],['白い大蛇','dragon']]}]},
- {id:'s3', name:'模型のまち', key:[3, 6], sky:['#201830','#604070'], stages:[
+ {id:'s3', name:'城下のまち', key:[3, 6], sky:['#201830','#604070'], stages:[
   {area:'夜の城下町', art:'o31', bg:'bgW6', mons:[['ちょうちん小鬼','slime'],['猫又','mush'],['のっぺらぼう','ghost'],['鬼の飛脚','mush'],['牛鬼','golem']]},
   {area:'からくり屋敷', art:'o32', bg:'bgW7', mons:[['からくり人形鬼','mush'],['ぜんまいネズミ','slime'],['ふすまの目','ghost'],['はしご鬼','mush'],['からくり大鬼','golem']]},
   {area:'洋館の時計塔', art:'o33', bg:'bgW8', mons:[['柱時計おばけ','ghost'],['ランプの鬼火','ghost'],['ガス灯小鬼','slime'],['鬼の紳士','mush'],['時計顔の大鬼','golem']]}]},
- {id:'s4', name:'力だめし', key:[-3, 4], sky:['#300810','#702030'], stages:[
+ {id:'s4', name:'鬼の塔', key:[-3, 4], sky:['#300810','#702030'], stages:[
   {area:'鬼の塔・下層', art:'o41', bg:'bgW9', mons:[['石の小鬼','slime'],['鬼火','ghost'],['くさり鬼','mush'],['門番の青鬼','mush'],['二本角の門番鬼','golem']]},
   {area:'鬼の塔・屋上', art:'o42', bg:'bgW10', mons:[['雷の小鬼','slime'],['風の鬼','ghost'],['カラス天狗','bat'],['雷太鼓の鬼','mush'],['雷神鬼','golem']]}]},
- {id:'s5', name:'永遠のごみプラスチック', key:[2, -4], sky:['#081830','#205070'], stages:[
+ {id:'s5', name:'海の底へ', key:[2, -4], sky:['#081830','#205070'], stages:[
   {area:'夜の海辺', art:'o51', bg:'bgW11', mons:[['海坊主の子','slime'],['人魚おばけ','ghost'],['流木の鬼','mush'],['ごみ妖怪','slime'],['ごみ海坊主','golem']]},
   {area:'難破船', art:'o52', bg:'bgW12', mons:[['幽霊船乗り','ghost'],['いかりの鬼','mush'],['クラゲ妖怪','ghost'],['タコの鬼','slime'],['あみかぶり大ガニ','golem']]},
   {area:'海底の竜宮', art:'o53', bg:'bgW13', mons:[['アンコウ鬼','ghost'],['サンゴ小鬼','slime'],['マイクロプラ妖怪','slime'],['竜宮の鬼兵','mush'],['ごみの竜','dragon']]}]},
- {id:'s6', name:'プレゼンテーションをしよう', key:[5, -8], sky:['#201010','#604030'], stages:[
+ {id:'s6', name:'山寺と温泉', key:[5, -8], sky:['#201010','#604030'], stages:[
   {area:'山寺', art:'o61', bg:'bgW14', mons:[['木魚妖怪','slime'],['ほうきの付喪神','bat'],['鐘の鬼','mush'],['地蔵化け鬼','mush'],['仁王鬼','golem']]},
   {area:'温泉宿', art:'o62', bg:'bgW15', mons:[['湯けむり小鬼','slime'],['手ぬぐい妖怪','ghost'],['おけの付喪神','mush'],['雪女の子','ghost'],['鬼の鳳凰','dragon']]}]},
- {id:'s7', name:'五年生の漢字', key:[-5, 10], sky:['#180808','#401020'], stages:[
+ {id:'s7', name:'鬼の城', key:[-5, 10], sky:['#180808','#401020'], stages:[
   {area:'鬼の城・門', art:'o71', bg:'bgW16', mons:[['がいこつ足軽','mush'],['鬼の犬','mush'],['やり小鬼','slime'],['青い火の玉','ghost'],['黒甲冑の鬼武者','golem']]},
   {area:'鬼の城・書庫', art:'o72', bg:'bgW17', mons:[['かみつき巻物','bat'],['墨スライム鬼','slime'],['筆の付喪神','ghost'],['すずり鬼','mush'],['書物の鬼','golem']]},
   {area:'鬼の城・天守', art:'o73', bg:'bgW18', mons:[['鬼の忍者','mush'],['しゃちほこ鬼','bat'],['屏風の虎','mush'],['宝箱の鬼','slime'],['双頭の鬼','golem']]},
   {area:'鬼の城・玉座', art:'o74', bg:'bgW19', mons:[['鬼の家来','mush'],['鬼の家老','mush'],['鬼のくノ一','mush'],['鬼の侍大将','golem'],['漢字の鬼王','dragon']]}]},
- {id:'s8', name:'海のいのち', key:[1, 2], sky:['#081028','#203860'], stages:[
+ {id:'s8', name:'嵐の海へ', key:[1, 2], sky:['#081028','#203860'], stages:[
   {area:'夜の漁村', art:'o81', bg:'bgW20', mons:[['網の付喪神','ghost'],['夜光虫の鬼火','ghost'],['クエ妖怪','mush'],['もり持ちの鬼','mush'],['大魚の鬼','dragon']]},
   {area:'嵐の海', art:'o82', bg:'bgW21', mons:[['波の小鬼','slime'],['雷雲の鬼','ghost'],['うず潮妖怪','ghost'],['鬼の水軍兵','mush'],['嵐の海竜','dragon']]}]},
- {id:'s9', name:'季節の足音 冬', key:[-4, 6], sky:['#182030','#5070a0'], stages:[
+ {id:'s9', name:'雪と氷の国', key:[-4, 6], sky:['#182030','#5070a0'], stages:[
   {area:'雪の街道', art:'o91', bg:'bgW22', mons:[['雪だるま鬼','slime'],['つらら小鬼','slime'],['雪女','ghost'],['雪ん子','slime'],['雪の大鬼','golem']]},
   {area:'氷の宮殿', art:'o92', bg:'bgW23', mons:[['氷の衛兵鬼','mush'],['冬の精の鬼','ghost'],['氷の鳥','bat'],['氷鏡の鬼','ghost'],['冬の女王鬼','dragon']]}]},
- {id:'s10', name:'六年の漢字 のこり・一', key:[2, -3], sky:['#202838','#5a6a90'], stages:[
+ {id:'s10', name:'学校と商店街', key:[2, -3], sky:['#202838','#5a6a90'], stages:[
   {area:'夕方の木造校舎', art:'n_g02', bg:'bgW30', mons:[['理科室のがいこつ鬼','slime'],['ピアノの妖怪','ghost'],['動く銅像の鬼','mush'],['黒板けし妖怪','bat'],['給食当番の鬼','golem']]},
   {area:'にぎわう商店街', art:'n_g03', bg:'bgW31', mons:[['おにぎり鬼','slime'],['たこやき妖怪','ghost'],['三色だんごの鬼','mush'],['大福の鬼','bat'],['ラーメンの鬼','golem']]}]},
- {id:'s11', name:'六年の漢字 のこり・二', key:[-1, 3], sky:['#2a1830','#a05050'], stages:[
+ {id:'s11', name:'祭りと星空', key:[-1, 3], sky:['#2a1830','#a05050'], stages:[
   {area:'夏祭りの参道', art:'n_g01', bg:'bgW29', mons:[['金魚すくいの鬼','slime'],['わたあめ妖怪','ghost'],['お面の鬼','mush'],['花火の鬼','bat'],['盆おどりの鬼','golem']]},
   {area:'星見の丘', art:'n_g08', bg:'bgW32', mons:[['月のうさぎ鬼','slime'],['星くずの鬼','ghost'],['流れ星の妖怪','mush'],['すい星の鬼','bat'],['宇宙の鬼','golem']]}]},
- {id:'s12', name:'六年の漢字 のこり・三', key:[4, -2], sky:['#0a1830','#306080'], stages:[
+ {id:'s12', name:'港と大工場', key:[4, -2], sky:['#0a1830','#306080'], stages:[
   {area:'港町の波止場', art:'n_g10', bg:'bgW33', mons:[['イカの鬼','slime'],['エビの鬼','ghost'],['ウニの妖怪','mush'],['フグの鬼','bat'],['貝の付喪神','golem']]},
   {area:'からくり大工場', art:'n_g13', bg:'bgW34', mons:[['人力車の鬼','slime'],['機関車の妖怪','ghost'],['ちんちん電車の鬼','mush'],['からくり飛行機の鬼','bat'],['帆船の鬼','golem']]}]},
 ];
@@ -1468,14 +1469,16 @@ for (const [sid, txt] of Object.entries(RAW)) {
   });
 }
 const KANJI_POOL = [...new Set(ALL.flatMap(it => [...it.target]).filter(c => /[\u4e00-\u9fff]/.test(c)))];
-// 章の問題をステージに分ける（教科書の順番のまま）
+// どのステージでも 6年生で習う191字から出題する
+const G6_LIST = [...'胃異遺域宇映延沿恩我灰拡革閣割株干巻看簡危机揮貴疑吸供胸郷勤筋系敬警劇激穴券絹権憲源厳己呼誤后孝皇紅降鋼刻穀骨困砂座済裁策冊蚕至私姿視詞誌磁射捨尺若樹収宗就衆従縦縮熟純処署諸除承将傷障蒸針仁垂推寸盛聖誠舌宣専泉洗染銭善奏窓創装層操蔵臓存尊退宅担探誕段暖値宙忠著庁頂腸潮賃痛敵展討党糖届難乳認納脳派拝背肺俳班晩否批秘俵腹奮並陛閉片補暮宝訪亡忘棒枚幕密盟模訳郵優預幼欲翌乱卵覧裏律臨朗論'];
+const G6_SET = new Set(G6_LIST);
+const G6_BY = Object.fromEntries(G6_LIST.map(k => [k, ALL.filter(a => a.target.includes(k))]));
+const G6_ITEMS = ALL.filter(a => [...a.target].some(c => G6_SET.has(c)));
 const STAGE_LIST = [];
 CHAPTERS.forEach((ch, ci) => {
-  // 章の問題を、ステージに順番に1問ずつ配る（どのステージにも章ぜんたいの漢字が出るように）
-  const items = ITEMS[ch.id], k = ch.stages.length;
   ch.stages.forEach((st, si) => {
     Object.assign(st, {id: ch.id + '-' + (si + 1), ch, ci, si, name: ch.name, sky: ch.sky,
-      items: items.filter((_, i) => i % k === si), diff: ci + si * .6, key: [ch.key[0] + si * 2, ch.key[1] + si * 4]});
+      items: G6_ITEMS, diff: ci + si * .6, key: [ch.key[0] + si * 2, ch.key[1] + si * 4]});
     STAGE_LIST.push(st);
   });
 });
@@ -2172,19 +2175,20 @@ function renderMap(){
   </section>
   <section class="panel">
     <h2>ステージ</h2>
+    ${(() => { const g = g6Round(); return `<div class="g6round"><div><b>6年生の漢字 191字</b><span>${g.round}まわり目　${g.n}/191字　・　覚えた ${g.got}字</span></div><div class="mbar"><i style="width:${g.n / 191 * 100}%"></i></div><small>どのステージでも、まだ出ていない字から じゅんばんに出るよ</small></div>`; })()}
     ${CHAPTERS.map(ch => {
       const done = ch.stages.filter(st => S.cleared[st.id]).length;
       return `<div class="chapter">
-        ${(() => { const its = ITEMS[ch.id], m3 = its.filter(a => starOf(a.id) >= 3).length, allStar = ch.stages.every(st => (S.stars || {})[st.id] === 3);
-          return `<div class="chname ${allStar ? 'gold' : ''}"><span>第${ch.stages[0].ci + 1}章　${ch.name}${allStar ? ' 👑' : ''}</span><span class="chprog">覚えた ${m3}/${its.length}・${done}/${ch.stages.length}</span></div>
-          <div class="mbar"><i style="width:${m3 / its.length * 100}%"></i></div>`; })()}
+        ${(() => { const allStar = ch.stages.every(st => (S.stars || {})[st.id] === 3);
+          return `<div class="chname ${allStar ? 'gold' : ''}"><span>第${ch.stages[0].ci + 1}章　${ch.name}${allStar ? ' 👑' : ''}</span><span class="chprog">クリア ${done}/${ch.stages.length}</span></div>
+          <div class="mbar"><i style="width:${done / ch.stages.length * 100}%"></i></div>`; })()}
         <div class="stages">${ch.stages.map((st, si) => {
           const locked = si > 0 && !S.cleared[ch.stages[si - 1].id];
           const boss = st.mons[st.mons.length - 1];
           return `<button class="stage ${locked ? 'locked' : ''}" data-s="${st.id}" ${locked ? 'disabled' : ''}>
             <img class="px" src="assets/${st.art}_${st.mons.length}.png" alt="${locked ? '？？？' : boss[0]}">
             <div style="min-width:0"><div class="nm">${st.ci + 1}-${si + 1}　${st.area}</div>
-            <div class="meta">${locked ? '前のステージをクリアすると行ける' : `${st.items.length}問・ボス ${boss[0]}`}
+            <div class="meta">${locked ? '前のステージをクリアすると行ける' : `ボス ${boss[0]}`}
             ${RIVAL_EVENTS[st.id] && !locked && !(S.rival || {})[st.id] ? '<span class="rivaltag">ライバルの気配…</span>' : ''}
             ${S.cleared[st.id] ? `<span class="clear stars">${'★'.repeat((S.stars || {})[st.id] || 1)}${'☆'.repeat(3 - ((S.stars || {})[st.id] || 1))}</span>` : ''}</div></div></button>`;
         }).join('')}</div></div>`;
@@ -2672,7 +2676,7 @@ function spItems(){
   let L = missedItems().slice(0, SP_N);
   if (L.length < 10) {   // まちがいが少ないうちは、まだ覚えていない問題で おぎなう
     const have = new Set(L.map(a => a.id));
-    L = L.concat(shuffle(ALL.filter(a => !have.has(a.id) && starOf(a.id) < 3 && a.sid !== 'sp')).slice(0, 10 - L.length));
+    L = L.concat(shuffle(G6_ITEMS.filter(a => !have.has(a.id) && starOf(a.id) < 3 && a.sid !== 'sp')).slice(0, 10 - L.length));
   }
   return shuffle(L);
 }
@@ -3181,7 +3185,7 @@ function showSmith(){
 const HYAKU_STAGE = {id: 'hyaku', art: 'o11', bg: 'bgX3', name: '百人組手', area: '鬼斬り隊の道場', sky: ['#20140c', '#604020'], key: [0, 0], diff: 4, mons: [['鬼', 'slime']]};
 function hyakuMon(){ const [img, name, type] = pick(MON_POOL()); return {name, type, img, hp: 1, max: 1, atk: 0}; }
 function startHyaku(){
-  B = {st: HYAKU_STAGE, sid: 'hyaku', art: 'o11', idx: 4, items: ALL, queue: shuffle(ALL), mi: 0, heroHp: maxHpOf(S.lv), mp: maxMpOf(S.lv), streak: 0, correct: 0, wrong: 0, busy: false, power: 1, charge: 1, guard: 0, hint: false,
+  B = {st: HYAKU_STAGE, sid: 'hyaku', art: 'o11', idx: 4, items: G6_ITEMS, queue: [], mi: 0, heroHp: maxHpOf(S.lv), mp: maxMpOf(S.lv), streak: 0, correct: 0, wrong: 0, busy: false, power: 1, charge: 1, guard: 0, hint: false,
     hyaku: {count: 0, end: 0}};
   B.mon = hyakuMon();
   renderBattle();
@@ -3459,8 +3463,7 @@ function startKisho(){
   const r = revivedKisho(); if (!r || r.sealed) return;
   const k = r.k, st = STAGE_LIST.find(x => x.id === k.stage);
   KRE_STAGE.bg = st.bg; KRE_STAGE.area = `${k.num}ノ鬼将の復活（${st.area}）`;
-  const items = ITEMS[st.ch.id];
-  startStage('kre', items);
+  startStage('kre', G6_ITEMS);
   B.kre = k;
   BGM.play('kisho', [6 - k.n, (6 - k.n) * 3]);
   kishoAppear(k);
@@ -3706,17 +3709,50 @@ function spawn(){
   if (!B.sp && !B.mon.boss && (DBG.shiny || Math.random() < .05)) { B.mon.shiny = true; B.mon.name = '金色の' + B.mon.name; }
   B.mon.hp = B.mon.max;
 }
+// ===== まんべんなく出題 =====
+// 漢字ごとに 出した回数を数えて、いちばん少ない字から選ぶ（ステージをまたいで続く）。
+function g6Seen(){
+  if (!S.seen) {   // はじめて：いままでに練習した字は 1回と数え、まだの字を先に出す
+    S.seen = {}; ALL.forEach(a => { if ((S.mastery || {})[a.id]) [...a.target].forEach(c => { if (G6_SET.has(c)) S.seen[c] = 1; }); });
+  }
+  S.asked = S.asked || {}; S.recentK = S.recentK || [];
+  return S.seen;
+}
+const least = (L, f) => { const m = Math.min(...L.map(f)); return pick(L.filter(x => f(x) === m)); };
+function pickG6(kind, ok){
+  const seen = g6Seen(), can = k => G6_BY[k].filter(ok || (() => true));
+  const ks = G6_LIST.filter(k => (kind !== 'bushu' || BUSHU[k]) && can(k).length);
+  const k = least(ks, x => (seen[x] || 0) + (S.recentK.includes(x) ? 1000 : 0));
+  const it = least(can(k), a => S.asked[a.id] || 0);
+  const cs = kind === 'bushu' ? [k] : [...new Set([...it.target].filter(c => G6_SET.has(c)))];
+  cs.forEach(c => seen[c] = (seen[c] || 0) + 1);
+  S.asked[it.id] = (S.asked[it.id] || 0) + 1;
+  S.recentK = S.recentK.concat(cs).slice(-12);
+  save();
+  return {it, kind, bch: kind === 'bushu' ? k : null};
+}
+function g6Round(){
+  const seen = g6Seen(), v = G6_LIST.map(k => seen[k] || 0), m = Math.min(...v);
+  return {round: m + 1, n: v.filter(x => x > m).length, got: G6_LIST.filter(k => G6_BY[k].some(a => starOf(a.id) >= 3)).length};
+}
 function nextItem(){
   if (B.sp) return spNext();
+  const g6 = !['weak', 'rev'].includes(B.sid);
   // 合体わざ・第二形態「手書き限定」：手で書ける漢字の かき問題
   if (B.gattai || (B.mon && B.mon.p2 === 'hand')) {
     const ok = a => RECOG.ready() && [...a.target].every(RECOG.has) && a.target.length <= (B.gattai ? 2 : 3);
+    if (g6 && RECOG.ready()) return pickG6('kaki', ok);
     const pool = B.items.filter(ok), it = pick(pool.length ? pool : B.items);
     return {it, kind: 'kaki', bch: null};
   }
   if (B.mon && B.mon.p2 === 'bushu') {
+    if (g6) return pickG6('bushu');
     const pool = B.items.filter(bushuChar);
     if (pool.length) { const it = pick(pool); return {it, kind: 'bushu', bch: bushuChar(it)}; }
+  }
+  if (g6) {   // まぜる：かき55%・よみ25%・部首20%
+    const r = Math.random();
+    return pickG6(S.mode === 'mix' ? (r < .55 ? 'kaki' : r < .8 ? 'yomi' : 'bushu') : S.mode);
   }
   if (!B.queue.length) { const pool = S.mode === 'bushu' ? B.items.filter(bushuChar) : B.items; B.queue = shuffle(pool.length ? pool : B.items); }
   const it = B.queue.pop();
