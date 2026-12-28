@@ -88,7 +88,8 @@ const DJ = (() => {
   const saveExam = x => { try { x ? localStorage.setItem(EX_KEY(), JSON.stringify(x)) : localStorage.removeItem(EX_KEY()); } catch (e) {} };
   const missList = () => Object.keys(st().miss).map(id => { const i = id.indexOf(':'); try { return build(+id.slice(0, i), id.slice(i + 1)); } catch (e) { return null; } }).filter(Boolean);
 
-  // ---- 今日の勉強（1日20問・11分野から・聞かれる字は すべて6年生の漢字）----
+  // ---- 今日の勉強（漢字検定の11分野＋鬼の再来の復習・聞かれる字は すべて6年生の漢字）----
+  // 鬼の再来（前に正解した問題の復習）は 読み・書き取りの9問のところに入る。9体より多い日は そのぶん問題がふえる（15体まで）
   const DAY = [[10, 5], [0, 4], [1, 2], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 2]], DAY_N = 20;
   const DROW = {3: ['okuri', r => r[0] + r[1], r => r[0]], 4: ['onkun', r => r[0], r => r[0]], 5: ['yoji', r => r[0], r => [...r[0]][+r[2]]],
     6: ['taigi', r => r[1] + '-' + r[2], r => [...r[2]][+r[3]]], 7: ['tsukuri', r => r[0], r => r[0]], 8: ['kousei', r => r[0], r => r[0]], 9: ['doon', r => r[1] + r[2], r => r[2]]};
@@ -105,14 +106,28 @@ const DJ = (() => {
     }
     return out;
   }
+  const REV_MAX = 15, dayPlan = due => DAY_N - 9 + Math.max(9, Math.min(REV_MAX, due));
+  // 復習の問題のキー。書けるものは 5問に3問を書き取りに
+  const revKey = (a, i) => ([...a.target].length <= 3 && okAll(a.target) && i % 5 < 3 ? '10:' : '0:') + a.id;
+  function takeDue(n, used = []){
+    const L = dueItems().filter(a => !used.includes(a.id)).slice(0, n), seen = g6Seen();
+    L.forEach(a => { S.asked[a.id] = (S.asked[a.id] || 0) + 1; [...a.target].forEach(c => { if (G6.includes(c)) seen[c] = (seen[c] || 0) + 1; }); });
+    return L;
+  }
   function newDay(times){
-    const miss = shuffle(missList().filter(q => [...q.w].some(c => G6.includes(c)))).slice(0, 3).map(q => q.id), ids = [];   // 前にまちがえた問題を 3問まで まぜる
-    for (const [si, n] of DAY) {
-      const again = miss.filter(id => +id.split(':')[0] === si).slice(0, n);
+    const rev = takeDue(REV_MAX), rk = rev.map(revKey), revIds = rev.map(a => a.id);
+    let rest = Math.max(0, 9 - rk.length);
+    const nk = Math.min(rest, Math.max(0, 5 - rk.filter(k => k.startsWith('10:')).length)), need = {10: nk, 0: rest - nk};
+    // 道場でまちがえた問題も 3問まで まぜる
+    const miss = shuffle(missList().filter(q => [...q.w].some(c => G6.includes(c)) && !revIds.includes(q.k))).slice(0, 3).map(q => q.id), ids = [...rk];
+    for (const [si, n0] of DAY) {
+      const n = si in need ? need[si] : n0, again = miss.filter(id => +id.split(':')[0] === si).slice(0, n);
       ids.push(...again, ...dayPick(si, n - again.length).map(k => si + ':' + k));
     }
-    const set = new Set(ids); while (set.size < DAY_N) set.add('10:' + dayPick(10, 1)[0]);
-    st().day = {d: today(), ids: shuffle([...set]), i: 0, ok: 0, ng: [], times};
+    // 同じ言葉が 読みと書き取りの両方に出ないようにする
+    const set = new Set(), have = new Set(), add = id => { const m = id.match(/^(?:0|10):(.+)$/); if (m) { if (have.has(m[1])) return; have.add(m[1]); } set.add(id); };
+    ids.forEach(add); while (set.size < dayPlan(rk.length)) add('10:' + dayPick(10, 1)[0]);
+    st().day = {d: today(), ids: shuffle([...set]), i: 0, ok: 0, ng: [], times, rev: revIds};
     save();
   }
   const dayNow = () => { const t = st().day; return t && t.d === today() ? t : null; };
@@ -120,7 +135,12 @@ const DJ = (() => {
   function study(){
     let t = dayNow();
     if (!t) { newDay(0); t = dayNow(); } else if (t.done) { newDay(t.times); t = dayNow(); }
+    if (!t.rev) {   // 前の版で とちゅうまで進めていた日：再来の鬼を うしろに足す
+      const L = takeDue(REV_MAX, t.ids.map(id => id.slice(id.indexOf(':') + 1)));
+      t.rev = L.map(a => a.id); t.ids.push(...L.map(revKey)); save();
+    }
     const qs = t.ids.map(idQ);
+    qs.forEach(q => { q.rev = (q.s === 0 || q.s === 10) && t.rev.includes(q.k); });
     X = {prac: true, day: true, si: -2, qs, i: t.i, ok: t.ok, ng: t.ng.map(idQ)};
     B = null; t.i < qs.length ? askP() : endP();
   }
@@ -128,12 +148,14 @@ const DJ = (() => {
 
   // ---- マップの入口（「今日の修行」の中に出す）----
   function dayCard(){
-    const t = dayNow(), n = t ? t.ids.length : DAY_N, k = t ? t.i : 0, done = t && t.done;
+    const t = dayNow(), due = dueItems().length, done = t && t.done, n = t ? t.ids.length : dayPlan(due), k = t ? t.i : 0;
+    const left = t && t.rev && !done ? t.ids.slice(k).filter(id => /^(0|10):/.test(id) && t.rev.includes(id.slice(id.indexOf(':') + 1))).length : Math.min(REV_MAX, due);
     return `<button class="stage daycard ${done ? 'done' : ''}" id="studyBtn"><img class="px" src="assets/${done ? 'dojo_m3' : 'dojo_m1'}.png" alt="師範"><div class="daymain">
       <div class="nm">今日の勉強　${beltTag(beltNo())}</div>
-      <div class="meta">漢字検定5級の形で 6年生の漢字を ${n}問<br>読み・書き取り・部首・四字熟語など 11分野から</div>
+      <div class="meta">漢字検定5級の11分野で 6年生の漢字を ${n}問</div>
+      ${left ? `<div class="dayrev"><img class="px" src="assets/weak_2.png" alt=""><span>鬼の再来 <b>${left}体</b>　${done ? 'まだ のこっているよ' : '前に正解した問題の ふくしゅうも いっしょに'}</span></div>` : ''}
       <div class="dayprog"><div class="mbar"><i style="width:${k / n * 100}%"></i></div><span>${k}/${n}</span></div>
-      <div class="daygo">${done ? '今日の分は 達成！　もう20問 やる ▶' : t && t.times ? (k ? 'おかわりの続きから ▶' : 'おかわりを はじめる ▶') : k ? '続きから ▶' : 'はじめる ▶'}</div></div></button>`;
+      <div class="daygo">${done ? `今日の分は 達成！　もう${dayPlan(due)}問 やる ▶` : t && t.times ? (k ? 'おかわりの続きから ▶' : 'おかわりを はじめる ▶') : k ? '続きから ▶' : 'はじめる ▶'}</div></div></button>`;
   }
   const status = () => { const x = loadExam(), m = Object.keys(st().miss).length; return x ? '試験のとちゅう！' : m ? `まちがい直し ${m}問` : '分野別・模擬試験'; };
   const bind = () => {
@@ -242,11 +264,20 @@ const DJ = (() => {
     X = {prac: true, si, qs, i: 0, ok: 0, ng: []}; askP();
   }
   const shuffleKeep = (s, si) => s.pick(10).map(k => build(si, k)).filter(Boolean);
+  function revScene(){
+    const [img, name, type] = pick(MON_POOL()); X.mon = {img, name, type};
+    return scene(img, `再来・${name}が よみがえった！`, true).replace('djscene', 'djscene revsc').replace('alt="師範"', `alt="${name}"`);
+  }
+  // 正解で 再来の鬼をたおす（玉鋼・図鑑・クエストは 前と同じ）
+  function revWin(){
+    S.tama++; dexAdd(X.mon); track('kill'); save();
+    say(`再来・${X.mon.name}を たおした！`); $('#djm').classList.add('revdie');
+  }
   function askP(){
     const q = X.qs[X.i], s = SEC[q.s], a = {}; X.t0 = Date.now(); window.scrollTo(0, 0);
     $('#app').innerHTML = `<div class="top"><button class="btn small" id="djback">${X.day ? '◀ マップ' : '◀ 道場'}</button><div class="area">${X.day ? '今日の勉強' : X.si < 0 ? 'まちがい直し' : s.name}</div><div class="dots">${X.qs.map((_, i) => `<i class="${i < X.i ? 'done' : i === X.i ? 'now' : ''}"></i>`).join('')}</div></div>
-      ${scene('dojo_m2', X.i || X.day ? s.inst : s.tip, true)}
-      <section class="sheet djsheet" id="sheet"><div class="qhead"><span class="tag">${s.name}</span><span class="streak">${X.i + 1} / ${X.qs.length}</span></div>${body(q)}<button class="btn gold" id="djok">こたえあわせ</button></section>`;
+      ${q.rev ? revScene() : scene('dojo_m2', X.i || X.day ? s.inst : s.tip, true)}
+      <section class="sheet djsheet" id="sheet"><div class="qhead"><span class="tag">${s.name}</span>${q.rev ? '<span class="tag revtag">鬼の再来・ふくしゅう</span>' : ''}<span class="streak">${X.i + 1} / ${X.qs.length}</span></div>${body(q)}<button class="btn gold" id="djok">こたえあわせ</button></section>`;
     $('#djback').onclick = () => { SE.tap(); X.day ? renderMap() : home(); };
     wire(q, a);
     $('#djok').onclick = () => {
@@ -265,7 +296,7 @@ const DJ = (() => {
     const it = q.s === 0 || q.s === 10 ? ALL.find(x => x.id === q.k) : null;
     const old = it && JSON.stringify([(S.mastery || {})[it.id] || null, (S.missed || {})[it.id] || null]);
     mark(r.ok); keepDay(); it ? master(it, r.ok, sec.log) : logAnswer(sec.log || null, r.ok); if (r.ok) { S.total++; stampToday(); track('correct'); if (sec.log) track(sec.log); if (q.n) track('hand'); } save();
-    const react = ok => { say(ok ? pick(OK) : pick(NG), ok ? 'dojo_m3' : 'dojo_m2'); };
+    const react = ok => { if (q.rev) return ok ? revWin() : say(`${X.mon.name}は にげた… 明日 また よみがえるぞ。`); say(ok ? pick(OK) : pick(NG), ok ? 'dojo_m3' : 'dojo_m2'); };
     react(r.ok);
     if (r.ok) { SE.hit(); anim($('#heroArt'), 'h-atk', 450); heroPose('atk'); setTimeout(() => heroPose(''), 400); } else SE.ouch();
     $('#djok').outerHTML = `<div class="judge ${r.ok ? 'ok' : 'ng'}" id="judgeMsg"><b>${r.ok ? '◯ せいかい！' : '✕ ざんねん'}</b>${r.note ? '<br>' + r.note : ''}</div>
@@ -282,14 +313,15 @@ const DJ = (() => {
   function endP(){
     const d = st(), sc = Math.round(X.ok / X.qs.length * 100), b0 = beltNo(), si = X.si;
     const best = si >= 0 && sc > (d.best[si] == null ? -1 : d.best[si]); if (best) d.best[si] = sc;
-    const b1 = beltNo(), t = X.day && st().day, first = t && !t.done && !t.times, tama = (sc >= 80 ? 3 : 1) + (first ? 5 : 0); S.tama += tama;
+    const b1 = beltNo(), t = X.day && st().day, first = t && !t.done && !t.times, revOk = t && !t.done && t.rev && t.rev.length && S.revDone !== today(), tama = (sc >= 80 ? 3 : 1) + (first ? 5 : 0) + (revOk ? 10 : 0);
+    if (revOk) S.revDone = today(); S.tama += tama;
     if (t && !t.done) { t.done = true; t.times++; if (first) track('study'); }
     const ups = addExp(X.ok * 8); save();
     const good = sc >= 80; good ? SE.win() : SE.tap();
     overlay(`<img class="px" src="assets/${good ? 'dojo_m3' : 'dojo_m1'}.png" alt="師範"><h3>${X.day ? '今日の勉強 達成！　' : ''}${sc}点</h3><p>${X.qs.length}問中 ${X.ok}問 正解${best && sc ? '　自己ベスト！' : ''}<br>EXP +${X.ok * 8}　玉鋼 +${tama}</p>
       ${b1 > b0 ? `<div class="lvnew"><div>昇級！　${beltTag(b1)}を 授けよう！</div></div>` : ''}
       ${X.ng.length ? `<div class="weaklist">${X.ng.map(q => `<div><b>${full(q)}</b>　${q.ex || q.p}</div>`).join('')}</div>` : '<p>全問正解！ 言うことなしじゃ！</p>'}
-      <div class="row"><button class="btn gold" id="djagain">${X.day ? 'マップへ' : si < 0 ? '道場へ' : 'もう一回'}</button>${X.day ? '<button class="btn" id="djmore">もう20問</button>' : si < 0 ? '' : '<button class="btn" id="djhome">道場へ</button>'}</div>`, () => {
+      <div class="row"><button class="btn gold" id="djagain">${X.day ? 'マップへ' : si < 0 ? '道場へ' : 'もう一回'}</button>${X.day ? '<button class="btn" id="djmore">もっと やる</button>' : si < 0 ? '' : '<button class="btn" id="djhome">道場へ</button>'}</div>`, () => {
       const go = f => () => { closeOv(); ups.length ? showLevelUp(ups, f) : f(); };
       if ($('#djmore')) $('#djmore').onclick = go(study);
       $('#djagain').onclick = go(X.day ? renderMap : si < 0 ? home : () => practice(si)); if (si >= 0) $('#djhome').onclick = go(home);

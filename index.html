@@ -375,6 +375,8 @@ img.px{image-rendering:pixelated}
 .daycard{width:100%;border:3px solid var(--gold);background:linear-gradient(90deg,#4a1a14,#1a1030);padding:14px}.daycard>img{width:84px;height:94px;object-fit:contain}.daymain{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .daycard .nm{font-size:20px;display:flex;flex-wrap:wrap;align-items:center}.dayprog{display:flex;align-items:center;gap:8px;font-size:13px}.dayprog .mbar{flex:1;height:10px}
 .daygo{align-self:flex-start;background:var(--gold);color:var(--ink);border-radius:6px;padding:7px 16px;font-size:16px}.daycard.done{border-color:var(--hp)}.daycard.done .daygo{background:#2a3a2a;color:var(--text)}
+.dayrev{display:flex;align-items:center;gap:8px;font-size:13px;background:#24103a;border:1px solid #8a5ac0;border-radius:6px;padding:4px 10px}.dayrev img{height:30px;width:auto}.dayrev b{color:#ff8a8a}
+.revsc .djm{filter:hue-rotate(220deg) saturate(1.3) brightness(.95) drop-shadow(0 0 12px #b060ff);max-width:36%;object-fit:contain}.revsc .djm.revdie{animation:revdie .7s .25s both}@keyframes revdie{30%{transform:translateX(12px);opacity:.9}100%{transform:translateY(-24px) scale(.6);opacity:0}}.revsc{background-image:linear-gradient(#2a0a4a99,#0008),url(assets/bgDojo.jpg)}.tag.revtag{background:#6a3aa0;color:#fff}
 .trainrow.four{grid-template-columns:repeat(4,1fr)}@media(max-width:560px){.trainrow.four{grid-template-columns:1fr 1fr}.daycard>img{width:60px;height:68px}}
 .calbox summary{cursor:pointer;font-size:14px;color:var(--muted);padding:8px 0}
 /* 漢字検定道場 */
@@ -626,7 +628,7 @@ img{-webkit-user-drag:none}
 <div class="wrap" id="app"></div>
 
 <script src="dojo-data.js?v=1"></script>
-<script src="dojo.js?v=4"></script>
+<script src="dojo.js?v=5"></script>
 <script>
 // ===== 問題データ（テキスト「東6・II」より）=====
 // {漢字|よみ} が出題する部分
@@ -2350,14 +2352,11 @@ function todayPanel(){
   const d = new Date(), y = d.getFullYear(), m = d.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
   const cells = []; for (let i = 0; i < first; i++) cells.push('<i></i>');
   for (let k = 1; k <= days; k++) { const key = ymd(new Date(y, m, k)); cells.push(`<i class="${S.stamps[key] ? 'st' : ''} ${k === d.getDate() ? 'td' : ''}">${S.stamps[key] ? '' : k}</i>`); }
-  const due = dueItems().length, L = dexList(), got = L.filter(x => S.dex[x.key]).length;
+  const L = dexList(), got = L.filter(x => S.dex[x.key]).length;
   const totalStars = Object.values(S.stars || {}).reduce((a, b) => a + b, 0);
   return `<section class="panel train daily today">
     <h2>今日の修行　<small>${m + 1}月${d.getDate()}日・べんきょう ${studyStreak()}日れんぞく</small></h2>
     ${DJ.dayCard()}
-    ${due ? `<button class="stage revst" id="revBtn"><img class="px" src="assets/weak_2.png" alt="">
-      <div style="min-width:0"><div class="nm">鬼の再来 <b class="duecnt">${due}体</b></div>
-      <div class="meta">前に正解した問題が よみがえった！ 忘れる前に たおそう</div></div></button>` : ''}
     <h3>今日のクエスト</h3>
     <div class="dq">${qs.map((q, i) => { const def = questDef(q.id), done = q.prog >= def.goal;
       return `<div class="quest ${q.claimed ? 'claimed' : done ? 'done' : ''}">
@@ -3097,7 +3096,7 @@ function master(it, ok, kind, noLog){
   m.last = t; S.mastery[it.id] = m;
 }
 const starOf = id => { const lv = ((S.mastery || {})[id] || {}).lv || 0; return lv >= 4 ? 3 : lv >= 2 ? 2 : lv; };
-function dueItems(){ const t = today(); return ALL.filter(a => { const m = (S.mastery || {})[a.id]; return m && m.lv < 5 && m.due && m.due <= t; }).sort((a, b) => S.mastery[a.id].lv - S.mastery[b.id].lv); }
+function dueItems(){ const t = today(); return G6_ITEMS.filter(a => { const m = (S.mastery || {})[a.id]; return m && m.lv < 5 && m.due && m.due <= t; }).sort((a, b) => S.mastery[a.id].lv - S.mastery[b.id].lv); }
 const REV_STAGE = {id: 'rev', art: 'o11', bg: 'bgW24', name: '鬼の再来', area: 'よみがえりの洞くつ', sky: ['#18082a', '#40205a'], key: [-2, -4], diff: 3,
   mons: [['再来の鬼', 'ghost'], ['再来の鬼', 'ghost'], ['再来の鬼', 'ghost'], ['再来の鬼', 'ghost'], ['再来の大鬼', 'golem']]};
 const ONI_GROUPS = [
@@ -3151,11 +3150,11 @@ function dexList(){
   const seen = new Set(); return L.filter(x => !seen.has(x.key) && seen.add(x.key));
 }
 const DEX_RW = [[10, '鬼図鑑の見習い'], [30, '鬼図鑑の名人'], [60, '鬼博士'], [100, '鬼図鑑の達人'], [208, '鬼図鑑 完成']];
-function dexAdd(){
-  if (!B || !B.mon || B.hyaku) return;
-  const key = B.mon.img || `${B.art}_${B.mi + 1}`, d = S.dex[key] || {n: 0};
-  const isNew = !d.n; d.n++; if (B.mon.shiny) d.gold = true; S.dex[key] = d;
-  if (isNew) toast(`鬼図鑑に「${B.mon.name}」を登録した！`);
+function dexAdd(mon = B && !B.hyaku && B.mon){
+  if (!mon) return;
+  const key = mon.img || `${B.art}_${B.mi + 1}`, d = S.dex[key] || {n: 0};
+  const isNew = !d.n; d.n++; if (mon.shiny) d.gold = true; S.dex[key] = d;
+  if (isNew) toast(`鬼図鑑に「${mon.name}」を登録した！`);
   const cnt = Object.keys(S.dex).length;
   for (const [n, title] of DEX_RW) if (cnt >= n && (S.dexRw || 0) < n) { S.dexRw = n; S.tama += 30; toast(`図鑑 ${n}体！ 称号「${title}」と 玉鋼30 を手に入れた！`); }
 }
@@ -3265,7 +3264,6 @@ function hyakuEnd(){
   });
 }
 function bindTrain(){
-  const r = $('#revBtn'); if (r) r.onclick = () => { SE.tap(); startStage('rev'); };
   $('#dexBtn').onclick = () => { SE.tap(); showDex(); };
   $('#smithBtn').onclick = () => { SE.tap(); showSmith(); };
   $('#hyakuBtn').onclick = () => { SE.tap(); startHyaku(); };
@@ -3302,7 +3300,7 @@ function suzuneLine(){
   if (L && L.q) return ['smile', `今日は ${L.q}問、${fmtMin(L.sec)} がんばったね。目標まで あと${goal - L.q}問！`];
   if (!Y && Object.keys(S.log).length) return ['worry', 'きのうは お休みだったね。今日は 少しだけでも いっしょにやろう？'];
   if (st >= 3) return ['joy', `${st}日れんぞくで 修行してるね！ 今日もつづけよう。`];
-  if (due) return ['smile', `再来の鬼が ${due}体 よみがえってるよ。わすれないうちに たおそう！`];
+  if (due) return ['smile', `再来の鬼が ${due}体 よみがえってるよ。「今日の勉強」で たおそう！`];
   if (h < 10) return ['smile', 'おはよう！ 朝の修行は 頭に入りやすいんだよ。'];
   if (h >= 20) return ['smile', 'こんばんは。ねる前に 少しだけ ふくしゅうしよう？'];
   return ['smile', `こんにちは。今日の目標は ${goal}問。いっしょに がんばろうね！`];
@@ -3425,7 +3423,7 @@ function showDebug(){
     $('#dbgTama').onclick = () => { S.tama += 1000; done('玉鋼 +1000'); };
     $('#dbgItem').onclick = () => { S.items = {potion: 99, seed: 99}; done('アイテム 99こ'); };
     document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { closeOv(); startStage(b.dataset.go); });
-    $('#dbgRev').onclick = () => { ALL.slice(0, 20).forEach(a => S.mastery[a.id] = {lv: 1, due: today()}); S.revDone = ''; save(); closeOv(); startStage('rev'); };
+    $('#dbgRev').onclick = () => { ALL.slice(0, 20).forEach(a => S.mastery[a.id] = {lv: 1, due: today()}); S.revDone = ''; (S.dojo = S.dojo || {}).day = null; save(); closeOv(); renderMap(); };
     $('#dbgHyaku').onclick = () => { closeOv(); startHyaku(); };
     $('#dbgSp').onclick = () => { closeOv(); startSpecial(); };
     $('#dbgKre').onclick = () => { const r = revivedKisho(); if (!r) return toast('まだ 鬼将を たおしていません'); if (S.kishoRe[r.k.n]) S.kishoRe[r.k.n].last = ''; save(); closeOv(); startKisho(); };
