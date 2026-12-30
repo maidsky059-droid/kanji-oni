@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="漢字鬼斬り帖"><link rel="apple-touch-icon" href="assets/hero_t5.png"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="漢字鬼斬り帖"><link rel="apple-touch-icon" href="assets/hero_t5.png"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><meta name="ver" content="1798590214"></head><body>
 <title>漢字鬼斬り帖</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Klee+One:wght@400;600&family=Yuji+Syuku&display=swap">
@@ -188,7 +188,7 @@ img.px{image-rendering:pixelated}
 .bolt{position:absolute;top:0;width:18px;height:70%;z-index:4;pointer-events:none;background:linear-gradient(#fff,#d8a0ff);clip-path:polygon(40% 0,100% 0,60% 40%,90% 40%,20% 100%,40% 55%,0 55%);filter:drop-shadow(0 0 12px #c060ff);animation:redflash .45s forwards}
 .allies{position:absolute;left:1%;bottom:64px;display:flex;align-items:flex-end;gap:0;z-index:0;pointer-events:none}
 .allies .ally{height:112px;width:auto;margin-right:-26px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4)) brightness(.92)}
-.arena.bossfight .mname.kishoname{position:absolute;right:6px;bottom:62px;z-index:2}
+.arena.bossfight:not(.spfight) .mname,.arena.bossfight .mname.kishoname{position:absolute;right:6px;bottom:62px;z-index:2}
 .arena .hero{left:30%!important}
 @media (max-width:420px){.allies{bottom:56px}.allies .ally{height:76px;margin-right:-20px}.arena .hero{left:24%!important}}
 .ally-go{animation:allyGo .6s ease-out}
@@ -362,6 +362,9 @@ img.px{image-rendering:pixelated}
 @keyframes gxFlash{0%,21%{opacity:0}24%{opacity:1}33%{opacity:0}92%{opacity:0}97%,100%{opacity:1}}@keyframes gxOut{0%,97%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.gxline,.gxsp,.gxf{display:none}}
 .g6round{margin:0 0 14px}.g6round>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.g6round small{color:var(--muted)}
+.books{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bookb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px 10px;border:2px solid #5a3044;border-radius:8px;background-size:cover;background-position:center;color:var(--text)}
+.bookb b{font-family:var(--brush);font-weight:400;font-size:24px;color:var(--gold)}.bookb span{font-size:15px}.bookb em{font-style:normal;font-size:12px;color:var(--muted)}.bookb.on{border-color:var(--gold);box-shadow:0 0 0 2px #f2c14e55}.bookdesc{font-size:14px}.bookdesc small{color:var(--gold)}
+.wbend{display:flex;justify-content:center;align-items:flex-end;gap:12%;height:170px;background-size:cover;background-position:center bottom;border:2px solid #000;border-radius:8px;padding:8px}.wbend img{height:120px;width:auto}
 /* なぞり書き */
 .trace{display:flex;flex-direction:column;align-items:center;gap:8px;border-top:2px dashed #b99a6a;padding-top:12px}
 .trhead{display:flex;gap:12px;align-items:center;font-size:16px}.trhead b{font-weight:400;color:#8a3a2a}.trhead i{font-style:normal;font-family:var(--kyokasho);font-size:22px;padding:0 6px;opacity:.4}.trhead i.now{opacity:1;border-bottom:3px solid var(--red)}.trhead i.ok{opacity:1;color:#1f7a3a}
@@ -1462,6 +1465,30 @@ const CHAPTERS = [
  {id:'s12', name:'港と大工場', key:[4, -2], sky:['#0a1830','#306080'], stages:[
   {area:'港町の波止場', art:'n_g10', bg:'bgW33', mons:[['イカの鬼','slime'],['エビの鬼','ghost'],['ウニの妖怪','mush'],['フグの鬼','bat'],['貝の付喪神','golem']]},
   {area:'からくり大工場', art:'n_g13', bg:'bgW34', mons:[['人力車の鬼','slime'],['機関車の妖怪','ghost'],['ちんちん電車の鬼','mush'],['からくり飛行機の鬼','bat'],['帆船の鬼','golem']]}]},
+ {id:'s13', name:'雲の上の国', key:[0, 2], sky:['#4a90d0','#c0e0f8'], stages:[
+  {area:'雲の階段', art:'n_p01', bg:'bg_p1', mons:[['綿雲の小鬼','slime'],['風船の妖怪','ghost'],['雲ひつじの鬼','mush'],['紙ひこうきの鬼','bat'],['入道雲の大鬼','golem']], talk:[['z', 'たいへん！ 空の上から 漢字のかけらが ふってきたの！'],['z', '嵐の女帝・天嵐が、空の国の漢字を ふき飛ばしているみたい。'],['h', '雲の上まで 取りもどしに行こう！']]},
+  {area:'風車の谷', art:'n_p02', bg:'bg_p2', mons:[['風車の小鬼','slime'],['つむじ風の妖怪','ghost'],['風鈴の付喪神','bat'],['吹き流しの鬼','ghost'],['大うちわの風鬼','golem']], talk:[['z', 'ここは 風車の谷。風の力で 本をめくる 町だったの。'],['h', '風車が ぜんぶ 止まっている…。鬼のしわざだな！']]}]},
+ {id:'s14', name:'雷とにじの空', key:[-2, 4], sky:['#30205a','#806ab0'], stages:[
+  {area:'雷雲の峰', art:'n_p03', bg:'bg_p3', mons:[['静電気の毛玉鬼','slime'],['ひょうの小鬼','slime'],['電球の付喪神','ghost'],['雷雲に乗るトカゲの鬼','dragon'],['稲妻の大虎鬼','golem']], talk:[['z', 'ゴロゴロ鳴っているのは 雷の鬼たちよ。気をつけて！'],['h', '稲妻より はやく 書いてみせる！']]},
+  {area:'にじの大橋', art:'n_p04', bg:'bg_p4', mons:[['しずくの小鬼','slime'],['にじ色カメレオンの鬼','mush'],['水晶の妖怪','ghost'],['色えのぐの鬼','mush'],['七色のクジャク鬼','dragon']], talk:[['z', 'この橋を わたれば 天空の城よ。'],['h', 'にじの色が うすくなってる…。漢字と いっしょに 取りもどそう！']]}]},
+ {id:'s15', name:'天空の城', key:[3, -2], sky:['#205080','#a0c8e8'], stages:[
+  {area:'浮き島の庭園', art:'n_p05', bg:'bg_p5', mons:[['空飛ぶキノコの鬼','slime'],['石灯籠の妖怪','mush'],['羽の生えた鯉の鬼','bat'],['盆栽の鬼','mush'],['苔むした岩の巨人鬼','golem']], talk:[['z', 'なんて きれいな庭…。でも 鬼が かくれているわ！'],['h', 'ひとつずつ ていねいに いこう。']]},
+  {area:'城の大広間', art:'n_p06', bg:'bg_p6', mons:[['羽衣の幽霊鬼','ghost'],['白い羽のカラス天狗','bat'],['雲の盾を持つ門番鬼','mush'],['風神の弟子の小鬼','slime'],['銀のよろいの空の武者鬼','golem']], talk:[['tn1', 'ここまで 上がってくる人間が いるとは。'],['tn1', 'わらわは 天嵐。屋上で 待っておるぞ。来られるものならな！'],['h', 'すぐに行く！ 待っていろ！']]}]},
+ {id:'s16', name:'太古の世界', key:[-1, -3], sky:['#183820','#508050'], stages:[
+  {area:'恐竜の密林', art:'n_q01', bg:'bg_q1', mons:[['恐竜のたまごの鬼','slime'],['ちび角竜の鬼','mush'],['つばさ竜の鬼','bat'],['シダの葉の妖怪','ghost'],['あばれ恐竜の大鬼','dragon']], talk:[['z', '時計が ぐるぐる回って…ここは、恐竜の時代！？'],['z', '時の鬼・刻夜が、漢字の歴史を ばらばらに しているの。'],['h', '時間を さかのぼって、漢字を まもるんだ！']]},
+  {area:'マンモス平原', art:'n_q02', bg:'bg_q2', mons:[['毛むくじゃらの小鬼','slime'],['サーベルきばの猫鬼','mush'],['石おのの原始人鬼','mush'],['土器の付喪神','ghost'],['マンモスの大鬼','golem']], talk:[['z', 'まだ 文字が なかったころの 世界ね。'],['h', 'ここで 漢字が 生まれなくなったら 大変だ！']]}]},
+ {id:'s17', name:'古代の都', key:[4, 1], sky:['#503010','#c08840'], stages:[
+  {area:'砂の都', art:'n_q03', bg:'bg_q3', mons:[['サボテンの鬼','mush'],['さそりの妖怪','slime'],['ほうたい巻きの小鬼','mush'],['つぼの中のヘビ妖怪','ghost'],['石のスフィンクス風の大鬼','golem']], talk:[['z', 'むかしの人は、物の形から 文字を作ったのよ。'],['h', 'だから 漢字は 絵みたいなんだな。']]},
+  {area:'地底の遺跡', art:'n_q04', bg:'bg_q4', mons:[['宝石のコウモリ鬼','bat'],['モグラの鬼','slime'],['はにわの鬼','mush'],['光る苔の妖怪','ghost'],['古代の石像の巨人鬼','golem']], talk:[['z', 'かべに 古い文字が びっしり…！'],['h', '文字を けずっている鬼が いるぞ。止めよう！']]}]},
+ {id:'s18', name:'時のはて', key:[-4, 3], sky:['#100828','#503088'], stages:[
+  {area:'未来の都', art:'n_q05', bg:'bg_q5', mons:[['ネオン看板の妖怪','ghost'],['お掃除ロボットの鬼','slime'],['空飛ぶドローンの鬼','bat'],['ホログラムの幽霊鬼','ghost'],['巨大ロボットの鬼武者','golem']], talk:[['z', '今度は ずっと先の 未来よ。だれも 漢字を 書いていない…。'],['h', 'こんな未来には させない。ぼくたちが 書きつなぐんだ！']]},
+  {area:'時のはざま', art:'n_q06', bg:'bg_q6', mons:[['砂時計の小鬼','slime'],['こわれた時計の妖怪','ghost'],['日めくりカレンダーの鬼','mush'],['ふりこの鬼','ghost'],['歯車の竜の鬼','dragon']], talk:[['tk1', '…時間は すべてを 消していく。漢字も、思い出も。'],['tk1', 'ぼくは 刻夜。時計塔の上で、きみの時間を 止めてあげよう。'],['h', '止められるものなら 止めてみろ！']]}]},
+];
+// 大きな章。from〜to は CHAPTERS の番号、boss は章の最後の戦い
+const BOOKS = [
+  {n: 1, name: '鬼の王', from: 0, to: 11, desc: '鬼斬り隊に入り、鬼の王をめざす 旅'},
+  {n: 2, name: '天空の国', from: 12, to: 14, boss: 'sora', bg: 'bg_p1', desc: '雲の上の国で、嵐の女帝・天嵐に いどむ', lv: 20},
+  {n: 3, name: '時の迷宮', from: 15, to: 17, boss: 'toki', bg: 'bg_q6', desc: '太古から未来へ。時の鬼・刻夜を 追いかけろ', lv: 25},
 ];
 const WEAK_STAGE = {id:'weak', art:'weak', bg:'bgW24', name:'にがて復習', area:'にがて鬼の洞くつ', sky:['#2a1020','#5a2040'], key:[-7, -10], diff:3,
   mons:[['なき虫小鬼','slime'],['ピンクおばけ','ghost'],['にがて大鬼','golem']]};
@@ -1486,7 +1513,7 @@ const STAGE_LIST = [];
 CHAPTERS.forEach((ch, ci) => {
   ch.stages.forEach((st, si) => {
     Object.assign(st, {id: ch.id + '-' + (si + 1), ch, ci, si, name: ch.name, sky: ch.sky,
-      items: G6_ITEMS, diff: ci + si * .6, key: [ch.key[0] + si * 2, ch.key[1] + si * 4]});
+      items: G6_ITEMS, diff: ci < 12 ? ci + si * .6 : 11 + (ci - 12) * .5 + si * .3, key: [ch.key[0] + si * 2, ch.key[1] + si * 4]});
     STAGE_LIST.push(st);
   });
 });
@@ -1732,8 +1759,9 @@ SONGS.special2 = Object.assign({}, SONGS.special, {tempo: 176, organ: true, wave
 // ステージごとの音色（同じ章でもステージが変わると音が変わる）
 const STAGE_WAVES = ['shakuhachi', 'koto', 'french_horn', 'trumpet'];   // ステージごとの主旋律の楽器
 // 章ごとの曲と調（同じ曲でも章・ステージで調と音色がかわる）
-const CH_SONG = ['wa2', 'wa3', 'wa1', 'wa1', 'wa3', 'wa2', 'wa1', 'wa3', 'wa2', 'wa1', 'wa3', 'wa2'];
-const CH_KEY  = [0, 0, 0, 3, -2, 5, -4, 2, -3, 1, -1, 4];
+const CH_SONG = ['wa2', 'wa3', 'wa1', 'wa1', 'wa3', 'wa2', 'wa1', 'wa3', 'wa2', 'wa1', 'wa3', 'wa2', 'wa3', 'wa1', 'wa2', 'wa1', 'wa3', 'wa2'];
+const CH_KEY  = [0, 0, 0, 3, -2, 5, -4, 2, -3, 1, -1, 4, 6, -5, 2, -3, 5, -2];
+const wrapKey = k => k > 7 ? k - 12 : k;   // 高くなりすぎないように 1オクターブ下げる
 
 // ===== オーケストラ編成（曲ごとに どの楽器で鳴らすか）=====
 // 音源: FluidR3 GM（Frank Wen 作、MIT ライセンス／gleitz/midi-js-soundfonts 版）
@@ -2128,6 +2156,20 @@ function kakiChoices(it, n = 4){
 }
 
 // ===== 画面：マップ =====
+const curBook = () => BOOKS[(S.book || 1) - 1] ? S.book || 1 : 1;
+// 新しい版が公開されていたら、マップにいる時に 自動で読みこみなおす（ホーム画面から開くと 古いまま残るため）
+let verAt = 0;
+async function checkVersion(){
+  const m = document.querySelector('meta[name=ver]'); if (!m || Date.now() - verAt < 60000) return;
+  verAt = Date.now();
+  try {
+    const v = (await (await fetch('version.txt?t=' + Date.now(), {cache: 'no-store'})).text()).trim();
+    if (!/^\d+$/.test(v) || v === m.content || sessionStorage.getItem('verTry') === v) return;
+    if (B || !$('#title') || $('#ov') || $('#talk')) { verAt = 0; return; }   // 遊んでいる時は じゃましない
+    sessionStorage.setItem('verTry', v); save(); location.replace(location.pathname + '?v=' + v);
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 function renderMap(){
   B = null;
   BGM.play('wamap');
@@ -2141,7 +2183,7 @@ function renderMap(){
     <div>${heroImg(S.lv)}</div>
     <div class="stat">
       <div class="lv">Lv ${S.lv}</div>
-      <div class="title"><span class="jobtag">${JOB().name}</span>${titleOf(S.lv)}${S.ending ? '<span class="badge">真の漢字剣士</span>' : ''}${(S.special || {}).best >= 10 ? '<span class="badge">大魔神をこえし者</span>' : ''}</div>
+      <div class="title"><span class="jobtag">${JOB().name}</span>${titleOf(S.lv)}${S.ending ? '<span class="badge">真の漢字剣士</span>' : ''}${Object.values(WB).filter(w => S.cleared[w.id]).map(w => `<span class="badge">${w.title}</span>`).join('')}${(S.special || {}).best >= 10 ? '<span class="badge">大魔神をこえし者</span>' : ''}</div>
       <div class="bar exp" aria-label="けいけんち"><i style="width:${Math.min(100, S.exp / need * 100)}%"></i></div>
       <div class="small-num">EXP ${S.exp} / ${need}　こうげき ${atkOf(S.lv)}　HP ${maxHpOf(S.lv)}　MP ${maxMpOf(S.lv)}　正解 ${S.total}問</div>
       <div class="skills">${SKILLS.map(k => S.lv >= k.lv ? `<span class="skill" title="${k.desc}">${k.name}</span>` : '').join('')}
@@ -2182,11 +2224,14 @@ function renderMap(){
   <section class="panel">
     <h2>ステージ</h2>
     ${(() => { const g = g6Round(); return `<div class="g6round"><div><b>6年生の漢字 191字</b><span>${g.round}まわり目　${g.n}/191字　・　覚えた ${g.got}字</span></div><div class="mbar"><i style="width:${g.n / 191 * 100}%"></i></div><small>どのステージでも、まだ出ていない字から じゅんばんに出るよ</small></div>`; })()}
-    ${CHAPTERS.map(ch => {
+    <div class="books">${BOOKS.map(b => { const L = STAGE_LIST.filter(x => x.ci >= b.from && x.ci <= b.to), c = L.filter(x => S.cleared[x.id]).length;
+      return `<button class="bookb ${b.n === curBook() ? 'on' : ''}" data-b="${b.n}" aria-pressed="${b.n === curBook()}" style="background-image:linear-gradient(#0a0612b0,#0a0612d8),url(assets/${b.bg || 'bgW1'}.jpg)"><b>第${b.n}章</b><span>${b.name}</span><em>${b.n > 1 && !c ? 'NEW' : `${c}/${L.length}`}</em></button>`; }).join('')}</div>
+    <div class="bookdesc">${BOOKS[curBook() - 1].desc}${BOOKS[curBook() - 1].lv ? `　<small>おすすめ Lv${BOOKS[curBook() - 1].lv}から</small>` : ''}</div>
+    ${CHAPTERS.slice(BOOKS[curBook() - 1].from, BOOKS[curBook() - 1].to + 1).map(ch => {
       const done = ch.stages.filter(st => S.cleared[st.id]).length;
       return `<div class="chapter">
         ${(() => { const allStar = ch.stages.every(st => (S.stars || {})[st.id] === 3);
-          return `<div class="chname ${allStar ? 'gold' : ''}"><span>第${ch.stages[0].ci + 1}章　${ch.name}${allStar ? ' 👑' : ''}</span><span class="chprog">クリア ${done}/${ch.stages.length}</span></div>
+          return `<div class="chname ${allStar ? 'gold' : ''}"><span>第${ch.stages[0].ci + 1}話　${ch.name}${allStar ? ' 👑' : ''}</span><span class="chprog">クリア ${done}/${ch.stages.length}</span></div>
           <div class="mbar"><i style="width:${done / ch.stages.length * 100}%"></i></div>`; })()}
         <div class="stages">${ch.stages.map((st, si) => {
           const locked = si > 0 && !S.cleared[ch.stages[si - 1].id];
@@ -2199,19 +2244,26 @@ function renderMap(){
             ${S.cleared[st.id] ? `<span class="clear stars">${'★'.repeat((S.stars || {})[st.id] || 1)}${'☆'.repeat(3 - ((S.stars || {})[st.id] || 1))}</span>` : ''}</div></div></button>`;
         }).join('')}</div></div>`;
     }).join('')}
-    ${(() => { const lockedF = !S.cleared['s9-2'];
-      return `<div class="chapter final"><div class="chname"><span>終章　仮面の剣士</span><span class="chprog">${S.cleared.final ? 1 : 0}/1</span></div>
+    ${(() => { if (curBook() !== 1) return ''; const lockedF = !S.cleared['s9-2'];
+      return `<div class="chapter final"><div class="chname"><span>最終話　仮面の剣士</span><span class="chprog">${S.cleared.final ? 1 : 0}/1</span></div>
         <div class="stages"><button class="stage ${lockedF ? 'locked' : ''} finalstage" data-s="final" ${lockedF ? 'disabled' : ''}>
           <img class="px" src="assets/${S.ending ? 'rival' : 'rival_m'}.png" alt="${lockedF ? '？？？' : '仮面の剣士'}">
           <div style="min-width:0"><div class="nm">終　満月の天守閣</div>
           <div class="meta">${lockedF ? '9-2「氷の宮殿」をクリアすると行ける' : 'ぜんぶの漢字から出題・ラスボス 仮面の剣士'}
           ${S.cleared.final ? `<span class="clear">★クリア${S.cleared.final > 1 ? '×' + S.cleared.final : ''}</span>` : ''}</div></div></button></div></div>`; })()}
-    ${(() => { const locked2 = !S.cleared.final;
-      return `<div class="chapter final"><div class="chname"><span>終章・弐　鬼の王</span><span class="chprog">${S.cleared.final2 ? 1 : 0}/1</span></div>
+    ${(() => { const w = WB[BOOKS[curBook() - 1].boss]; if (!w) return ''; const lk = !S.cleared[w.need], n = S.cleared[w.id];
+      return `<div class="chapter final"><div class="chname"><span>最終話　${lk ? '？？？' : w.f[0].name}</span><span class="chprog">${n ? 1 : 0}/1</span></div>
+        <div class="stages"><button class="stage ${lk ? 'locked' : ''} finalstage" data-s="${w.id}" ${lk ? 'disabled' : ''}>
+          <img class="px" src="assets/${w.f[n ? 1 : 0].img}.png" alt="${lk ? '？？？' : w.f[0].name}">
+          <div style="min-width:0"><div class="nm">終　${w.area}</div>
+          <div class="meta">${lk ? `${w.needT}をクリアすると行ける` : `ラスボス ${w.f[0].name}`}
+          ${n ? `<span class="clear">★クリア${n > 1 ? '×' + n : ''}</span>` : ''}</div></div></button></div></div>`; })()}
+    ${(() => { if (curBook() !== 1) return ''; const locked2 = !S.cleared.final;
+      return `<div class="chapter final"><div class="chname"><span>最終話・弐　鬼の王</span><span class="chprog">${S.cleared.final2 ? 1 : 0}/1</span></div>
         <div class="stages"><button class="stage ${locked2 ? 'locked' : ''} finalstage" data-s="final2" ${locked2 ? 'disabled' : ''}>
           <img class="px" src="assets/${S.ending ? 'maou_d' : 'maou_h'}.png" alt="${locked2 ? '？？？' : '鬼の王・黒帝'}">
           <div style="min-width:0"><div class="nm">終　鬼の王の御殿</div>
-          <div class="meta">${locked2 ? '終章で 仮面の剣士をたおすと 行ける' : 'ぜんぶの漢字から出題・ラスボス 鬼の王・黒帝'}
+          <div class="meta">${locked2 ? '最終話で 仮面の剣士をたおすと 行ける' : 'ぜんぶの漢字から出題・ラスボス 鬼の王・黒帝'}
           ${S.cleared.final2 ? `<span class="clear">★クリア${S.cleared.final2 > 1 ? '×' + S.cleared.final2 : ''}</span>` : ''}</div></div></button></div></div>`; })()}
     <div class="stages">
       <button class="stage weak" data-s="weak" ${weakN ? '' : 'disabled style="opacity:.5"'}><img class="px" src="assets/weak_3.png" alt="にがての魔王">
@@ -2228,6 +2280,8 @@ function renderMap(){
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { S.mode = b.dataset.v; save(); renderMap(); });
   document.querySelectorAll('#kakiSeg button').forEach(b => b.onclick = () => { S.kaki = b.dataset.v; save(); renderMap(); });
   $('#title').onclick = dbgTap;
+  document.querySelectorAll('.bookb').forEach(b => b.onclick = () => { SE.tap(); S.book = +b.dataset.b; save(); const y = window.scrollY; renderMap(); window.scrollTo(0, y); });
+  checkVersion();
   document.querySelectorAll('[data-ally]').forEach(m => m.onclick = () => { SE.tap(); showAlly(m.dataset.ally); });
   const kb = $('#kreBtn'); if (kb) kb.onclick = e => { e.stopPropagation(); SE.tap(); startKisho(); };
   if (DBG_ON) $('#dbgOpen').onclick = showDebug;
@@ -2539,7 +2593,7 @@ const FINAL_TALK = {
   unmask2: [['R', 'ぼくの名は カイ。鬼の王の呪いで 半分 鬼になった剣士だ。'], ['R', '鬼になる前に、だれよりも強くなりたかった…！'], ['h', 'カイ…！ 呪いは 漢字の力で 断ち切れるはずだ！'], ['R', 'ならば その刀で 見せてみろ！！']],
   end: [['R', '…角が…消えていく…。'], ['R', 'おまえの刀が、呪いを 断ち切ったのか。'], ['R', '漢字は、だれかといっしょに学ぶと もっと強くなるんだな。'], ['h', 'これからは いっしょに戦おう！'], ['R', '…ああ。次は 負けないぞ、相棒！']],
 };
-const FINAL_STAGE = {id: 'final', art: 'rival', bg: 'bgW25', name: '終章 仮面の剣士', area: '満月の天守閣', sky: ['#101030', '#30305a'], key: [0, 0], diff: 9,
+const FINAL_STAGE = {id: 'final', art: 'rival', bg: 'bgW25', name: '最終話 仮面の剣士', area: '満月の天守閣', sky: ['#101030', '#30305a'], key: [0, 0], diff: 9,
   mons: [['仮面の剣士', 'rival']], items: ALL, final: true};
 function rivalMon(phase, ev){
   const m = rivalStats(phase, ev); m.hp = m.max; m.posed = true; return m;   // HPを満タンにしてから出す
@@ -2651,11 +2705,12 @@ function playStageBGM(){
   if (B.mon.rival) return BGM.play(B.mon.phase === 2 ? 'final' : 'rival');
   if (B.hyaku) return BGM.play('kisho', [2, 8]);
   if (B.mon.kisho) return BGM.play('kisho', [6 - B.mon.kisho, (6 - B.mon.kisho) * 3]);
+  if (B.mon.wb) return BGM.play(B.mon.lastboss === 2 ? 'maou2' : 'maou1', B.st.key);
   if (B.mon.lastboss) return BGM.play(B.mon.lastboss === 2 ? 'maou2' : 'maou1');
   if (B.mon.special) { const lv = B.sp.lv; return BGM.play(lv >= 8 ? 'special2' : 'special', [lv >= 8 ? lv - 8 : Math.floor((lv - 1) / 2), (lv - 1) * 3]); }
   const st = B.st;
   if (!st.ch) return BGM.play(B.mon.boss ? 'boss' : 'battle', st.key);
-  if (B.mon.boss) return BGM.play('waboss', [st.ci - 4, st.ci * 2]);
+  if (B.mon.boss) return BGM.play('waboss', [wrapKey(st.ci - 4), st.ci * 2]);
   BGM.play(CH_SONG[st.ci], [CH_KEY[st.ci] + st.si * 2, st.si * 6, STAGE_WAVES[st.si % 4]]);
 }
 
@@ -2696,12 +2751,17 @@ function missedItems(){
   const M = S.missed || {};
   return ALL.filter(a => M[a.id]).sort((a, b) => (M[a.id].ok || 0) - (M[b.id].ok || 0) || M[b.id].n - M[a.id].n);
 }
+// まちがえた問題から、出した回数の少ないものを先に。同じ漢字ばかりに ならないように えらぶ
 function spItems(){
-  let L = missedItems().slice(0, SP_N);
-  if (L.length < 10) {   // まちがいが少ないうちは、まだ覚えていない問題で おぎなう
-    const have = new Set(L.map(a => a.id));
-    L = L.concat(shuffle(G6_ITEMS.filter(a => !have.has(a.id) && starOf(a.id) < 3 && a.sid !== 'sp')).slice(0, 10 - L.length));
+  const N = S.spN = S.spN || {}, M = S.missed || {}, pool = shuffle(missedItems()).sort((a, b) => sc(a) - sc(b)), L = [], used = new Set();
+  function sc(a){ return (N[a.id] || 0) + ((M[a.id].ok || 0) >= 2 ? 2 : 0); }
+  for (const pass of [0, 1]) for (const a of pool) {
+    if (L.length >= SP_N || L.includes(a) || (!pass && [...a.target].some(c => used.has(c)))) continue;
+    L.push(a); [...a.target].forEach(c => used.add(c));
   }
+  // まちがいが少ないうちは、まだあまり出ていない漢字で おぎなう
+  for (let i = 0; L.length < 10 && i < 60; i++) { const it = pickG6('kaki', a => !L.includes(a)).it; if (!L.includes(it)) L.push(it); }
+  L.forEach(a => N[a.id] = (N[a.id] || 0) + 1); save();
   return shuffle(L);
 }
 function startSpecial(){
@@ -3012,21 +3072,21 @@ function corpsPanel(){
     <div class="corpsrow">${ALLY_ORDER.map(id => { const on = hasAlly(id), k = KISHO.find(x => x.ally === id);
       const a = (S.allyLv || {})[id] || {lv: 1, exp: 0};
       return `<div class="member ${on ? 'on' : ''}" ${on ? `data-ally="${id}" role="button" tabindex="0"` : ''}><img class="px" src="assets/ally_${id}.png" alt=""><span>${on ? `${ALLIES[id].short} <b class="alv">Lv${a.lv}</b>` : '？？？'}</span>
-        ${on ? `<div class="bar exp mini"><i style="width:${a.lv >= ALLY_MAX ? 100 : a.exp / allyNeed(a.lv) * 100}%"></i></div><small>わざ ${allyMovesNow(id).length}/4・タップで見る</small>` : `<small>${k ? `${k.num}ノ鬼将を たおすと 仲間に` : '終章で 仲間に'}</small>`}</div>`; }).join('')}</div>
+        ${on ? `<div class="bar exp mini"><i style="width:${a.lv >= ALLY_MAX ? 100 : a.exp / allyNeed(a.lv) * 100}%"></i></div><small>わざ ${allyMovesNow(id).length}/4・タップで見る</small>` : `<small>${k ? `${k.num}ノ鬼将を たおすと 仲間に` : '最終話で 仲間に'}</small>`}</div>`; }).join('')}</div>
     <h2>六鬼将　<small>たおした ${KISHO.filter(k => (S.kisho || {})[k.n]).length}/6</small></h2>
     <div class="kisholist">${KISHO.map(k => { const won = (S.kisho || {})[k.n];
       return `<div class="kisho ${won ? 'won' : ''}"><b>${k.num}</b><img class="px" src="assets/kisho${k.n}.png" alt=""><span>${won ? k.name : '？？？'}</span></div>`; }).join('')}</div>
     <div class="stages" style="margin-top:8px">${kishoRevivePanel()}</div>
   </section>`;
 }
-// ===== 終章・弐：鬼の王・黒帝（人の姿 → 変身）=====
+// ===== 最終話・弐：鬼の王・黒帝（人の姿 → 変身）=====
 const MAOU_TALK = {
   start: [['M', '…ようこそ、わが御殿へ。わたしが 鬼の王、黒帝だ。'], ['M', '人の姿で 失礼。この顔は 気に入っていてね。'], ['h', 'おまえが みんなを 鬼にした王か！'],
           ['M', '鬼になれば 永遠に生きられる。漢字など 覚えなくても よいのだ。'], ['h', 'ちがう！ 漢字は みんなと つながる力だ！']],
   transform1: [['M', '…このわたしに 傷を つけたか。'], ['M', 'よかろう。人の姿は もう いらぬ。'], ['M', '百の鬼を 食らった 真の姿を 見せてやろう！！']],
   end: [['D', 'ば、ばかな…百の鬼の力が…消えていく…。'], ['D', 'なぜだ…なぜ 人は 学ぶのを やめない…。'], ['h', '学ぶと、明日の自分が 強くなるからだ！'], ['D', '…まぶしい…これが…朝日か…。']],
 };
-const FINAL2_STAGE = {id: 'final2', art: 'maou', bg: 'bgX1', name: '終章・弐 鬼の王', area: '鬼の王の御殿', sky: ['#200008', '#600020'], key: [0, 0], diff: 10,
+const FINAL2_STAGE = {id: 'final2', art: 'maou', bg: 'bgX1', name: '最終話・弐 鬼の王', area: '鬼の王の御殿', sky: ['#200008', '#600020'], key: [0, 0], diff: 10,
   mons: [['鬼の王・黒帝', 'rival']], items: ALL, final2: true};
 function maouMon(phase){
   const a = atkOf(S.lv);
@@ -3036,6 +3096,7 @@ function maouMon(phase){
   m.hp = m.max; return m;
 }
 function lastDown(ups){
+  if (B.mon.wb) return wbDown(ups);
   B.busy = true;
   if (B.mon.lastboss === 1) {
     monPose('dmg'); BGM.stop();
@@ -3065,10 +3126,67 @@ function lastDown(ups){
   $('#msg').textContent = '百鬼の王・黒帝を たおした！';
   setTimeout(() => talk(MAOU_TALK.end, () => ending(ups)), 1800);
 }
+// ===== 2章・3章の最後のボス（どちらも 変身する）=====
+Object.assign(SPEAKERS, {z: ['スズネ', 'suzune_f1'], tn1: ['嵐の女帝・天嵐', 'face_ten_h'], tn2: ['嵐竜・天嵐', 'face_ten_d'], tk1: ['時の鬼・刻夜', 'face_toki_h'], tk2: ['永久の時計鬼・刻夜', 'face_toki_d']});
+const WB = {
+  sora: {id: 'sora', wb: true, book: 2, art: 'ten', bg: 'bg_p7', name: '2章 最終話', area: '嵐の屋上', sky: ['#102848', '#5080b0'], key: [2, 3], diff: 12, need: 's15-2', needT: '15-2「城の大広間」',
+    f: [{name: '嵐の女帝・天嵐', type: 'rival', img: 'ten_h', art: '羽うちわの突風'}, {name: '嵐竜・天嵐', type: 'dragon', img: 'ten_d', art: '天空の大雷雨'}], call: ['嵐竜', '降臨'], title: '天空の剣士',
+    start: [['tn1', 'よくぞ来た、小さき剣士よ。'], ['tn1', '漢字など 風に飛ばして 空を まっ白にしてくれる。'], ['h', 'まっ白な空なんて さびしいだけだ！'], ['h', '「雲」も「虹」も、名前があるから 伝えられるんだ！']],
+    mid: [['tn1', 'おのれ…わらわの羽衣を…！'], ['tn1', 'ならば 嵐そのものとなって、おまえを ふき飛ばしてくれようぞ！']],
+    end: [['tn2', '風が…やんでいく…。'], ['tn1', '…なつかしい。わらわも むかし、雲の名を 数えて 遊んでおった…。'], ['h', 'また いっしょに 数えればいいさ。'], ['tn1', 'ふふ…そうじゃな。空の漢字は、おまえに 返そう。'], ['z', '見て！ 空いっぱいに 漢字が もどっていくわ！']],
+    msg: '空の国に 青空と漢字が もどった！'},
+  toki: {id: 'toki', wb: true, book: 3, art: 'toki', bg: 'bg_q7', name: '3章 最終話', area: 'こわれた時計塔', sky: ['#180830', '#705020'], key: [-2, 5], diff: 14, need: 's18-2', needT: '18-2「時のはざま」',
+    f: [{name: '時の鬼・刻夜', type: 'rival', img: 'toki_h', art: '止まる針'}, {name: '永久の時計鬼・刻夜', type: 'dragon', img: 'toki_d', art: '時のうず'}], call: ['時計鬼', '覚醒'], title: '時をこえる剣士',
+    start: [['tk1', '来たね。…きみは どうして 学ぶんだい？'], ['tk1', '覚えたことも、いつか 忘れてしまうのに。'], ['h', '忘れたら、また 覚えればいい！'], ['h', '何回も くり返した漢字は、ちゃんと 強くなるんだ！']],
+    mid: [['tk1', '…きみの時間は、ぼくの針より 速いのか。'], ['tk1', 'なら、すべての時を ひとつにして 止めてしまおう！']],
+    end: [['tk2', '針が…動き出した…。'], ['tk1', 'ぼくは、忘れられるのが こわかったんだ。'], ['h', 'きみの名前も 漢字で書ける。だから 忘れないよ、刻夜。'], ['tk1', '…ありがとう。ぼくも もう一度、一画目から 始めてみるよ。'], ['z', '時計が 元どおりに 動き出したわ。さあ、帰りましょう！']],
+    msg: '時の流れが もとにもどり、漢字の歴史が 守られた！'},
+};
+for (const w of Object.values(WB)) Object.assign(w, {mons: [[w.f[0].name, 'rival']], items: G6_ITEMS});
+function wbMon(w, phase){
+  const a = atkOf(S.lv), k = w.book - 1, f = w.f[phase - 1];
+  const m = Object.assign({}, f, {wb: w.id, lastboss: phase, posed: true, boss: true, bg: w.bg,
+    max: Math.round(a * (phase === 1 ? 12 + k : 18 + k * 2)), atk: Math.round(phase === 1 ? 18 + S.lv : 22 + S.lv * 1.3)});
+  m.hp = m.max; return m;
+}
+function wbDown(ups){
+  const w = WB[B.mon.wb], ar = $('#arena'); B.busy = true; BGM.stop();
+  if (B.mon.lastboss === 1) {
+    monPose('dmg'); $('#msg').textContent = `${B.mon.name}の ようすが おかしい…！`;
+    setTimeout(() => B && talk(w.mid, () => {
+      if (!B) return;
+      ar.classList.add('maou-dark'); anim($('#monArt'), 'maou-swell', 2200);
+      [0, 500, 1000, 1500].forEach(t => setTimeout(() => { if (!B || !ar.isConnected) return; ar.insertAdjacentHTML('beforeend', '<div class="bigflash"></div>'); setTimeout(() => $('.bigflash')?.remove(), 450); anim(ar, 'shake-big', 550); tone([[55, .4], [48, .5]], 'sawtooth', .08); }, t));
+      setTimeout(() => {
+        if (!B || !ar.isConnected) return;
+        B.mon = wbMon(w, 2); B.bossShown = true; renderBattle();
+        anim($('#monArt'), 'boss-in', 1300); anim($('#arena'), 'shake-big', 550);
+        $('#arena').insertAdjacentHTML('beforeend', `<div class="kishocall maoucall wbcall"><b>${w.call[0]}</b><span>${w.call[1]}</span></div>`); setTimeout(() => $('.kishocall')?.remove(), 2200);
+        $('#msg').textContent = `${w.f[0].name}が ${w.f[1].name}に 変身した！`;
+      }, 2200);
+    }), 700);
+    return;
+  }
+  SE.win();
+  $('#monArt img').style.animation = 'none'; $('#monArt').classList.add('die-boss');
+  [0, 400, 800].forEach(t => setTimeout(() => { const x = $('#arena'); if (!x) return; x.insertAdjacentHTML('beforeend', '<div class="bigflash"></div>'); setTimeout(() => $('.bigflash')?.remove(), 450); anim(x, 'shake-big', 550); }, t));
+  $('#msg').textContent = `${B.mon.name}を たおした！`;
+  // 記録は 会話の前に つけておく（とちゅうで閉じても 消えない）
+  const first = !S.cleared[w.id]; S.cleared[w.id] = (S.cleared[w.id] || 0) + 1; S.tama += first ? 50 : 15;
+  track('kill'); track('boss'); track('clear'); ups = (ups || []).concat(addExp(first ? 500 : 200)); save();
+  setTimeout(() => B && talk(w.end, () => {
+    BGM.play('ending');
+    overlay(`<div class="wbend" style="background-image:url(assets/${w.bg}.jpg)"><img class="px" src="assets/hero_t${heroTier(S.lv)}.png" alt="剣士"><img class="px" src="assets/${w.f[0].img}.png" alt="${w.f[0].name}"></div>
+      <h3>第${w.book}章「${BOOKS[w.book - 1].name}」 完！</h3><p>${w.msg}</p>${first ? `<p>しょうごう「<b style="color:var(--gold)">${w.title}</b>」を 手に入れた！</p>` : ''}
+      <p>EXP +${first ? 500 : 200}　玉鋼 +${first ? 50 : 15}</p><button class="btn gold" id="wbOk">マップへ</button>`, () => {
+      $('#wbOk').onclick = () => { closeOv(); B = null; ups.length ? showLevelUp(ups, renderMap) : renderMap(); };
+    });
+  }), 1800);
+}
 function kaiJoin(ups){
   S.cleared.final = (S.cleared.final || 0) + 1; save();
   allyJoin('kai', () => {
-    overlay(`<h3>鬼の王の御殿への道が ひらいた！</h3><p>マップの「終章・弐 鬼の王」で、<br>鬼の王・黒帝との 最後の戦いが まっている。</p><button class="btn gold" id="kjOk">マップへ</button>`, () => {
+    overlay(`<h3>鬼の王の御殿への道が ひらいた！</h3><p>マップの「最終話・弐 鬼の王」で、<br>鬼の王・黒帝との 最後の戦いが まっている。</p><button class="btn gold" id="kjOk">マップへ</button>`, () => {
       $('#kjOk').onclick = () => { closeOv(); ups.length ? showLevelUp(ups, renderMap) : renderMap(); };
     });
   });
@@ -3130,7 +3248,7 @@ function rollStageMons(st){
   const visit = todayGroups().flatMap(g => ONI_ALL.filter(x => x.group === g.id && 'n_' + g.id !== st.art));
   const recent = new Set((S.recentOni || []).slice(-12));
   const fresh = a => { const f = a.filter(x => !recent.has(x.img)); return shuffle(f.length >= 2 ? f : a); };
-  const nLocal = Math.random() < .5 ? 1 : 2;
+  const nLocal = st.ci >= 12 ? 3 : Math.random() < .5 ? 1 : 2;   // 2章・3章は 新しい鬼を多めに
   const picks = fresh(local).slice(0, nLocal).concat(fresh(visit).slice(0, 4 - nLocal));
   // 3%で まぼろしの福鬼が まぎれこむ
   if (DBG.lucky || Math.random() < .03) picks[Math.floor(Math.random() * 4)] = Object.assign({lucky: true}, pick(ONI_ALL.filter(x => x.rare)));
@@ -3146,7 +3264,8 @@ function dexList(){
   WEAK_STAGE.mons.forEach((m, i) => L.push({key: 'weak_' + (i + 1), name: m[0], group: 'にがて鬼の洞くつ'}));
   ONI_GROUPS.forEach(g => g.mons.forEach((m, i) => L.push({key: `n_${g.id}_${i + 1}`, name: m[0], group: (g.rare ? '★' : '') + g.title})));
   KISHO.forEach(k => L.push({key: 'kisho' + k.n, name: `${k.num}ノ鬼将・${k.name}`, group: '六鬼将'}));
-  L.push({key: 'rival_m', name: '仮面の剣士', group: '終章'}, {key: 'rival', name: '鬼の剣士・カイ', group: '終章'}, {key: 'maou_h', name: '鬼の王・黒帝', group: '終章・弐'}, {key: 'maou_d', name: '百鬼の王・黒帝', group: '終章・弐'});
+  L.push({key: 'rival_m', name: '仮面の剣士', group: '最終話'}, {key: 'rival', name: '鬼の剣士・カイ', group: '最終話'}, {key: 'maou_h', name: '鬼の王・黒帝', group: '最終話・弐'}, {key: 'maou_d', name: '百鬼の王・黒帝', group: '最終話・弐'});
+  Object.values(WB).forEach(w => w.f.forEach(f => L.push({key: f.img, name: f.name, group: `第${w.book}章 最終話`})));
   const seen = new Set(); return L.filter(x => !seen.has(x.key) && seen.add(x.key));
 }
 const DEX_RW = [[10, '鬼図鑑の見習い'], [30, '鬼図鑑の名人'], [60, '鬼博士'], [100, '鬼図鑑の達人'], [208, '鬼図鑑 完成']];
@@ -3387,7 +3506,7 @@ function dbgTap(){
 }
 function dbgUnlockAll(){
   STAGE_LIST.forEach(st => { S.cleared[st.id] = Math.max(1, S.cleared[st.id] || 0); S.stars[st.id] = 3; S.rival[st.id] = true; });
-  S.cleared.final = S.cleared.final || 1; S.cleared.final2 = S.cleared.final2 || 1; S.ending = true;
+  S.cleared.final = S.cleared.final || 1; S.cleared.final2 = S.cleared.final2 || 1; Object.keys(WB).forEach(k => S.cleared[k] = S.cleared[k] || 1); S.ending = true;
   S.allies = ALLY_ORDER.slice(); S.allyLv = Object.fromEntries(ALLY_ORDER.map(id => [id, {lv: ALLY_MAX, exp: 0}]));
   S.lv = Math.max(S.lv, 30); S.exp = 0;
   S.items = {potion: 99, seed: 99};
@@ -3407,7 +3526,7 @@ function showDebug(){
         <button class="btn small" id="dbgTama">玉鋼+1000</button><button class="btn small" id="dbgItem">アイテム99</button></div>
       <b>ステージ</b><div class="dbgst">${stages}</div>
       <b>特別</b><div><button class="btn small" data-go="weak">にがて</button><button class="btn small" id="dbgRev">鬼の再来</button><button class="btn small" id="dbgHyaku">百人組手</button>
-        <button class="btn small" data-go="final">終章</button><button class="btn small" data-go="final2">終章・弐</button><button class="btn small" id="dbgSp">スペシャル</button><button class="btn small" id="dbgKre">鬼将の復活</button></div>
+        <button class="btn small" data-go="final">最終話</button><button class="btn small" data-go="final2">最終話・弐</button><button class="btn small" data-go="sora">2章ボス</button><button class="btn small" data-go="toki">3章ボス</button><button class="btn small" id="dbgSp">スペシャル</button><button class="btn small" id="dbgKre">鬼将の復活</button></div>
       <b>鬼</b><div><label><input type="checkbox" id="dbgShiny" ${DBG.shiny ? 'checked' : ''}> 色ちがいを出す</label>
         <label><input type="checkbox" id="dbgLucky" ${DBG.lucky ? 'checked' : ''}> 福鬼を出す</label></div>
       <b>その他</b><div><button class="btn small" id="dbgLog">スズネの記録サンプル</button><button class="btn small" id="dbgLogin">ログインボーナス</button></div>
@@ -3619,7 +3738,7 @@ function bossAwaken(then){
   setTimeout(() => $('.awakecall')?.remove(), 2200);
   tone([[65, .4], [62, .4], [58, .6]], 'sawtooth', .08);
   $('#msg').textContent = `${m.name}に すがたを変えた！ ここからは ${rule === 'hand' ? '手で書く問題だけ' : '部首の問題だけ'}！`;
-  setTimeout(() => { if (!B) return; BGM.play('waboss', [B.st.ci - 2, B.st.ci * 2 + 4]); then(); }, 2300);
+  setTimeout(() => { if (!B) return; BGM.play('waboss', [wrapKey(B.st.ci - 2), B.st.ci * 2 + 4]); then(); }, 2300);
 }
 
 // ===== 仲間のレベルとわざ =====
@@ -3689,7 +3808,7 @@ function closeOv(){ const o = $('#ov'); o && o.remove(); }
 let B = null;
 function startStage(sid, kreItems){
   if (sid === 'kre' && !kreItems) { const r = revivedKisho(); if (r && !r.sealed) return startKisho(); B = null; return renderMap(); }
-  const st = sid === 'weak' ? WEAK_STAGE : sid === 'rev' ? REV_STAGE : sid === 'kre' ? KRE_STAGE : sid === 'final' ? FINAL_STAGE : sid === 'final2' ? FINAL2_STAGE : STAGE_LIST.find(s => s.id === sid);
+  const st = sid === 'weak' ? WEAK_STAGE : sid === 'rev' ? REV_STAGE : sid === 'kre' ? KRE_STAGE : sid === 'final' ? FINAL_STAGE : sid === 'final2' ? FINAL2_STAGE : WB[sid] || STAGE_LIST.find(s => s.id === sid);
   const items = sid === 'weak' ? ALL.filter(a => S.weak[a.id]) : sid === 'rev' ? dueItems().slice(0, 15) : sid === 'kre' ? kreItems : st.items;
   if (!items.length) return;
   const idx = st.diff;
@@ -3698,6 +3817,8 @@ function startStage(sid, kreItems){
   if (st.final) { B.mon = rivalMon(1); B.bossShown = true; }
   renderBattle();
   if (st.final) setTimeout(() => talk(FINAL_TALK.start), 600);
+  if (st.wb) { B.mon = wbMon(st, 1); B.bossShown = true; renderBattle(); setTimeout(() => B && B.st === st && talk(st.start), 600); }
+  if (st.talk && !S.cleared[sid]) setTimeout(() => B && B.st === st && talk(st.talk), 500);   // はじめての時だけ お話が入る
   if (st.final2) { B.mon = maouMon(1); B.bossShown = true; renderBattle(); setTimeout(() => talk(MAOU_TALK.start), 600); }
 }
 function spawn(){
@@ -3727,10 +3848,12 @@ const least = (L, f) => { const m = Math.min(...L.map(f)); return pick(L.filter(
 function pickG6(kind, ok){
   const seen = g6Seen(), can = k => G6_BY[k].filter(ok || (() => true));
   const ks = G6_LIST.filter(k => (kind !== 'bushu' || BUSHU[k]) && can(k).length);
-  const k = least(ks, x => (seen[x] || 0) + (S.recentK.includes(x) ? 1000 : 0));
+  // 出た回数が同じなら、この種類（よみ・かき・部首）で まだ出ていない字を先に
+  const byKind = S.seenK = S.seenK || {};
+  const k = least(ks, x => (seen[x] || 0) * 100 + Math.min(99, byKind[kind + x] || 0) + (S.recentK.includes(x) ? 1e6 : 0));
   const it = least(can(k), a => S.asked[a.id] || 0);
   const cs = kind === 'bushu' ? [k] : [...new Set([...it.target].filter(c => G6_SET.has(c)))];
-  cs.forEach(c => seen[c] = (seen[c] || 0) + 1);
+  cs.forEach(c => { seen[c] = (seen[c] || 0) + 1; byKind[kind + c] = (byKind[kind + c] || 0) + 1; });
   S.asked[it.id] = (S.asked[it.id] || 0) + 1;
   S.recentK = S.recentK.concat(cs).slice(-12);
   save();
@@ -3755,7 +3878,8 @@ function nextItem(){
     const pool = B.items.filter(bushuChar);
     if (pool.length) { const it = pick(pool); return {it, kind: 'bushu', bch: bushuChar(it)}; }
   }
-  if (g6) {   // まぜる：かき55%・よみ25%・部首20%
+  // にがてが少ない時は、同じ問題ばかりにならないように ほかの漢字も まぜる
+  if (g6 || (B.sid === 'weak' && B.items.length < 8 && (B.wk = (B.wk || 0) + 1) % 2 === 0)) {   // まぜる：かき55%・よみ25%・部首20%
     const r = Math.random();
     return pickG6(S.mode === 'mix' ? (r < .55 ? 'kaki' : r < .8 ? 'yomi' : 'bushu') : S.mode);
   }
@@ -4141,7 +4265,7 @@ function onWrong(self){
     if (!boss) anim($('#arena'), 'shake', 400);
     floatText(dmg, 'ouch', '16%', '45%');
     updateHeroHp();
-    const artName = B.mon.kisho ? `「${KISHO_BY_N[B.mon.kisho].art}」` : B.mon.lastboss === 2 ? '「百鬼夜行」' : B.mon.lastboss === 1 ? '「黒扇の風」' : '';
+    const artName = B.mon.kisho ? `「${KISHO_BY_N[B.mon.kisho].art}」` : B.mon.wb ? `「${B.mon.art}」` : B.mon.lastboss === 2 ? '「百鬼夜行」' : B.mon.lastboss === 1 ? '「黒扇の風」' : '';
     $('#msg').textContent = guarded ? `${B.mon.name}のこうげき！ しかし ぶんしんが みがわりになった！` : `${B.mon.name}の${artName || 'こうげき'}！ ${dmg}のダメージ…`;
     if ((B.mon.kisho || B.mon.lastboss) && B.mon.hp > 0) {   // 強い鬼は 傷を再生する
       const rg = Math.min(B.mon.max - B.mon.hp, Math.round(B.mon.max * .06));
